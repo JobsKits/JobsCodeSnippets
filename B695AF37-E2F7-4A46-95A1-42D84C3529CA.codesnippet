@@ -61,6 +61,11 @@ _searchView = [JobsOCSearcherView.alloc initWithConfig:config]
     .byAdd(^(MASConstraintMaker *make) {
         make.edges.equalTo(self.view);
     });
+/// 在结果 Cell 中，将原富文本和过滤时的比较选项交给高亮方法。
+/// label.attributedText = [JobsOCSearcherView highlightedResultText:resultText
+///                                                             query:self.searchView.normalizedQuery
+///                                                           options:NSCaseInsensitiveSearch
+///                                                            locale:NSLocale.currentLocale];
 /// 结果点击时：self.searchView.saveHistoryByText(self.searchView.normalizedQuery);
 /// 全局语言／主题刷新时：self.searchView.reloadWithConfig(localizedConfig);
 </string>
