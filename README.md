@@ -209,7 +209,7 @@ main
 ## 三、<span id="repository-layout">实际目录结构</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
 ```text
-🍎JobsCodeSnippets/
+【MacOS】🍎JobsCodeSnippets/
 ├── README.md / LICENSE / icon.png
 ├── assets/                                # 文档截图
 ├── *.codesnippet                          # 当前根目录共 111 个 Xcode 代码片段
