@@ -17,6 +17,8 @@ private lazy var tableView: UITableView = {
         .byDataSource(self) // 设置数据源
         .byDelegate(self) // 设置代理
         .byRegisterCell(UITableViewCell.self) // 注册 cell
+        // 指定复用 ID 时用 .byRegisterCellOnID(CellCls: CustomCell.self, ID: CustomCell.reuseIdentifier) 替换上一行
+        .byAccessibilityIdentifier("example.table") // 与复用注册一起在懒加载完成
         .byNoContentInsetAdjustment() // 设置 No Content Inset Adjustment
         .bySeparatorStyle(.singleLine) // 设置分割线样式
         .byNoSectionHeaderTopPadding() // 设置 No Section Header Top Padding

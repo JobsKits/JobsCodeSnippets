@@ -35,6 +35,9 @@ private lazy var collectionView: UICollectionView = {
 //            containerTableView.scrollIndicatorInsets.byBottom(bottomInset)
 //        }
         .byRegisterCell(UICollectionViewCell.self) // 注册 cell
+//        .byRegisterSupplementaryView(UICollectionReusableView.self,
+//                                     kind: UICollectionView.elementKindSectionHeader,
+//                                     reuseID: "sectionHeader") // 数据源取用页眉时使用同一 ID
         .byBackgroundView(nil) // 设置背景视图
         .byDragInteractionEnabled(false) // 设置 Drag Interaction Enabled
         .byAlwaysBounceVertical(true) // 设置纵向回弹
