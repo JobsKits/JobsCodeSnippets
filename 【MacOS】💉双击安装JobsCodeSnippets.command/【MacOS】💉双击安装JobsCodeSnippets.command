@@ -1,9 +1,10 @@
 #!/bin/zsh
 # 脚本自述：
 # - 脚本名称：【MacOS】💉双击安装JobsCodeSnippets.command
-# - 核心用途：执行“💉双击安装JobsCodeSnippets”对应的本机环境配置任务。
-# - 影响范围：可能安装、更新或修改当前用户的工具链与配置文件。
-# - 运行提示：运行后会先打印内置自述；终端模式按回车确认后继续，按 Ctrl+C 可取消。
+# - 核心用途：从配置仓离线注入代码片段、根 README、配套文件和独立 Git 历史。
+# - 影响范围：仅替换当前用户的 Xcode CodeSnippets，保留旧目录和回退记录。
+# - 运行提示：先确认再执行，按 Ctrl+C 取消。运行态负责提交和推送。
+# shell: zsh
 
 # >>> Jobs terminal style protection v1 >>>
 # 临时保护当前终端配色，业务进程自行管理原有退出清理。
@@ -874,168 +875,346 @@ jobs_intro_style() {
     }
   ' | jobs_prompt_filter
 }
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-${(%):-%x}}")" && pwd)"
-SCRIPT_PATH="${SCRIPT_DIR}/$(basename -- "$0")"
-#set -x  # 启用调试模式
-# 打印 "Jobs" logo
-jobs_logo() {
-    local logo="
-JJJJJJJJ     oooooo    bb          SSSSSSSSSS
-      JJ    oo    oo   bb          SS      SS
-      JJ    oo    oo   bb          SS
-      JJ    oo    oo   bbbbbbbbb   SSSSSSSSSS
-J     JJ    oo    oo   bb      bb          SS
-JJ    JJ    oo    oo   bb      bb  SS      SS
- JJJJJJ      oooooo     bbbbbbbb   SSSSSSSSSS
-"
-    _JobsPrint_Green "$logo"
-}
-# 全局变量声明
-CURRENT_DIR="${SCRIPT_DIR:h}"
-CURRENT_DIR_NAME=$(basename "$CURRENT_DIR")
-TARGET_DIR="CodeSnippets"
-XCODE_USER_DATA_PATH=~/Library/Developer/Xcode/UserData
-CODE_SNIPPETS_PATH="$XCODE_USER_DATA_PATH/$TARGET_DIR"
-SOURCE_DIR="$CODE_SNIPPETS_PATH/JobsCodeSnippets"
-REPO_URL1="git@github.com:295060456/JobsCodeSnippets.git"
-REPO_URL2="https://github.com/295060456/JobsCodeSnippets.git"
-# 通用打印方法
-_JobsPrint() {
-    local COLOR="$1"
-    local text="$2"
-    local RESET="\033[0m"
-    echo "${COLOR}${text}${RESET}"
-}
-# 定义红色加粗输出方法
-_JobsPrint_Red() {
-    _JobsPrint "\033[1;31m" "$1"
-}
-# 定义绿色加粗输出方法
-_JobsPrint_Green() {
-    _JobsPrint "\033[1;32m" "$1"
-}
-# 自述信息
-self_intro() {
-    _JobsPrint_Red "【MacOS】安装JobsCodeSnippets" | jobs_intro_style title
-    _JobsPrint_Green "需要将文件同步到 ~/Library/Developer/Xcode/UserData/CodeSnippets" | jobs_intro_style body
-    
-    _JobsPrint_Red "按回车键继续..." | jobs_intro_style body | jobs_prompt_filter
-    read
-}
-# 展示脚本内置自述，并等待用户确认后执行。
-show_script_intro_and_wait() {
-  print -r -- '============================== 脚本内置自述 ==============================' | jobs_intro_style title
-  print -r -- '脚本名称：【MacOS】💉双击安装JobsCodeSnippets.command' | jobs_intro_style title
-  print -r -- '核心用途：执行“💉双击安装JobsCodeSnippets”对应的本机环境配置任务。' | jobs_intro_style body
-  print -r -- '影响范围：可能安装、更新或修改当前用户的工具链与配置文件。' | jobs_intro_style body
-  print -r -- '取消方式：确认前按 Ctrl+C 终止，不会继续执行后续业务。' | jobs_intro_style body
-  print -r -- '============================================================================' | jobs_intro_style title
-    echo "" | jobs_intro_style body
-  [[ -t 0 && -t 2 ]] || { print -u2 -r -- '请在可交互终端确认；未执行后续业务。'; return 2; }
-  read -r "?$(jobs_prompt_render "👉 已了解脚本用途与影响，按回车继续；按 Ctrl+C 取消：")" _ || return 130
-}
-# 打印当前脚本所在文件夹及其名称，并检查是否为指定文件夹
-print_current_dir_info() {
-    _JobsPrint_Green "当前脚本所在文件夹：$CURRENT_DIR"
-    _JobsPrint_Green "当前脚本所在文件夹名称：$CURRENT_DIR_NAME"
-}
-# 设置 Git 配置
-setup_git() {
-    git config --global http.postBuffer 524288000  # 设置缓冲区为500MB
-    git config --global http.maxRequestBuffer 1048576000  # 设置缓冲区为1GB
-}
-# 创建或检查路径
-check_and_create_path() {
-    _JobsPrint "正在创建路径：$1"
-    if [[ ! -d "$1" ]]; then
-        _JobsPrint_Red "路径 $1 不存在，正在创建..."
-        if mkdir "$1"; then
-            _JobsPrint_Green "已创建 $1 文件夹。"
-        else
-            _JobsPrint_Red "无法创建路径 $1。"
-        fi
-    else
-        _JobsPrint_Green "路径 $1 已存在。"
-    fi
-}
-# 克隆仓库
-clone_repo() {
-    local repo_url1="$1"
-    local repo_url2="$2"
-    if git clone "$repo_url1"; then
-        _JobsPrint_Green "成功克隆仓库 $repo_url1"
-    elif git clone "$repo_url2"; then
-        _JobsPrint_Green "成功克隆仓库 $repo_url2"
-    else
-        _JobsPrint_Red "克隆仓库失败，终止操作。"
-        exit 1
-    fi
-}
-# 切换到指定目录并克隆仓库
-change_dir_and_clone_repo() {
-    local target_dir="$1"
-    local repo_url1="$2"
-    local repo_url2="$3"
-    cd "$target_dir" || { _JobsPrint_Red "无法切换到目录：$target_dir"; exit 1; }
-    clone_repo "$repo_url1" "$repo_url2"
-}
-# 重启 Xcode
-reboot_xcode() {
-    _JobsPrint_Green "重启 Xcode..."
-    killall Xcode
-    open -a Xcode
-}
-# 打开下载的资源文件夹
-open_downloaded_folder() {
-    _JobsPrint_Green "打开下载的资源文件夹：$CODE_SNIPPETS_PATH"
-    open "$CODE_SNIPPETS_PATH"
-}
-# 移动内容并删除文件夹
-move_and_remove_folder() {
-    _JobsPrint "移动 JobsCodeSnippets 文件夹下的内容到 CodeSnippets 文件夹..."
-    mv "$SOURCE_DIR"/* "$CODE_SNIPPETS_PATH"
-    mv "$SOURCE_DIR"/.[!.]* "$CODE_SNIPPETS_PATH"  # 移动隐藏文件
-    _JobsPrint_Green "移动完成。"
+# 用脚本真实路径定位配置仓。启动目录和从其它仓库继承的 Git 环境均不参与定位。
+SCRIPT_PATH="${0:A}"
+SCRIPT_DIR="${SCRIPT_PATH:h}"
+SOURCE_ROOT="${SCRIPT_DIR:h}"
+USER_DATA="$HOME/Library/Developer/Xcode/UserData"
+RUNTIME="$USER_DATA/CodeSnippets"
+LOG_DIR="${TMPDIR:-/tmp}"
+LOG_FILE=""
+LOCK_DIR=""
+RECORD=""
+CANDIDATE=""
+RESTORE_FROM=""
+SOURCE_GIT=""
+SOURCE_HEAD=""
+BRANCH=""
+LOCKED=0
 
-    _JobsPrint "删除 JobsCodeSnippets 文件夹..."
-    rm -rf "$SOURCE_DIR"
-    _JobsPrint_Green "删除成功。"
+show_script_intro_and_wait() {
+  local answer=""
+  print -r -- '【MacOS】💉双击安装JobsCodeSnippets' | jobs_intro_style title
+  if [[ "${1:-}" == --rollback ]]; then
+    print -r -- "核对注入记录并恢复原目录，保留换下的副本。记录目录 ${2:-未指定}" | jobs_intro_style body
+  else
+    print -r -- "从配置仓读取片段、根 README、配套文件和 Git 历史。来源 $SOURCE_ROOT" | jobs_intro_style body
+    print -r -- '已有安装会先备份。请停止编辑片段及 Git 操作，未发布的运行态改动会阻止覆盖。' | jobs_intro_style body
+  fi
+  print -r -- "目标 $RUNTIME" | jobs_intro_style body
+  print -r -- "离线执行，不提交、不推送、不重启 Xcode。日志写入 ${LOG_DIR%/}/JobsCodeSnippets.XXXXXXXX.log" | jobs_intro_style body
+  [[ -t 0 && -t 2 ]] || { print -u2 -r -- '需要交互终端确认，未执行。'; return 2; }
+  IFS= read -r "answer?$(jobs_prompt_render '直接回车继续，输入其它内容或按 Ctrl+C 取消：')" || return 130
+  [[ -z "$answer" ]] || return 130
 }
-# 执行入口下沉后的完整业务流程和控制逻辑。
-run_main_business_flow() {
-    # 打印 "Jobs" logo
-    jobs_logo
-    # 自述信息
-    self_intro
-    # 设置 Git 配置
-    setup_git
-    # 获取并打印当前脚本所在文件夹及其名称
-    print_current_dir_info
-    # 创建或检查路径
-    check_and_create_path "$CODE_SNIPPETS_PATH"
-    # 切换到指定目录并克隆仓库
-    change_dir_and_clone_repo "$CODE_SNIPPETS_PATH" \
-        "$REPO_URL1" \
-        "$REPO_URL2"
-    # 重启 Xcode
-    reboot_xcode
-    # 打开下载的资源文件夹
-    open_downloaded_folder
-    # 移动内容并删除文件夹
-    move_and_remove_folder
-    # 执行当前流程中的独立业务步骤：_JobsPrint_Green。
-    _JobsPrint_Green "脚本执行完成。"
+
+log_step() {
+  print -r -- "$1" | jobs_prompt_tee "$LOG_FILE"
 }
-# 编排脚本的高层业务流程。
-# 初始化脚本运行环境，并集中承载原有的顶层执行逻辑。
-initialize_script_runtime() {
-  setopt NO_NOMATCH
+
+stop_install() {
+  log_step "✖ $1" >&2
+  exit 1
 }
-# 编排脚本的高层业务流程。
+
+# 仅在本进程内限制传输协议，防止本地同步意外联网。
+repo_git() {
+  local repo="$1"
+  shift
+  command git -C "$repo" -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+    -c gc.auto=0 -c maintenance.auto=false -c submodule.recurse=false "$@"
+}
+
+# 第二步目录换名失败或收到中断时，优先恢复旧目录，绝不覆盖新出现的对象。
+TRAPEXIT() {
+  local result=$?
+  (( ZSH_SUBSHELL == 0 )) || return "$result"
+  if [[ -n "$RESTORE_FROM" && -d "$RESTORE_FROM" && ! -e "$RUNTIME" && ! -L "$RUNTIME" ]]; then
+    /bin/mv -n "$RESTORE_FROM" "$RUNTIME" && [[ ! -d "$RESTORE_FROM" ]] || print -u2 -r -- "请从此目录恢复 $RESTORE_FROM"
+  fi
+  if (( LOCKED )) && [[ -d "$LOCK_DIR" && ! -L "$LOCK_DIR" && -f "$LOCK_DIR/owner" && "$(<"$LOCK_DIR/owner")" == "$$" ]]; then
+    /bin/rm -f "$LOCK_DIR/owner" && /bin/rmdir "$LOCK_DIR"
+  fi
+  if [[ -n "$LOG_FILE" ]]; then
+    print -r -- "退出码 $result，日志 $LOG_FILE" | jobs_prompt_tee "$LOG_FILE"
+  fi
+  return "$result"
+}
+
+initialize_runtime() {
+  setopt NO_NOMATCH PIPE_FAIL
+  umask 077
+  unset GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+  unset GIT_CONFIG GIT_CONFIG_COUNT GIT_CONFIG_PARAMETERS GIT_NAMESPACE GIT_SHALLOW_FILE GIT_PREFIX
+  export GIT_OPTIONAL_LOCKS=0 GIT_ALLOW_PROTOCOL=file GIT_TERMINAL_PROMPT=0 GIT_NO_LAZY_FETCH=1
+  export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"
+  LOG_FILE="$(mktemp "${LOG_DIR%/}/JobsCodeSnippets.XXXXXXXX")" || exit 1
+  /bin/mv "$LOG_FILE" "$LOG_FILE.log" || exit 1
+  LOG_FILE="$LOG_FILE.log"
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  trap 'exit 129' HUP
+  [[ "$HOME" == /* && "$HOME" != / && -d "$HOME" ]] || stop_install '用户目录无效。'
+  [[ ! -L "$RUNTIME" && "${SOURCE_ROOT:A}" != "${RUNTIME:A}" ]] || stop_install '请从配置仓启动，不能在运行态内自注入或覆盖链接。'
+  [[ "$SOURCE_ROOT/" != "${RUNTIME:A}/"* && "${RUNTIME:A}/" != "$SOURCE_ROOT/"* ]] || stop_install '来源与目标目录相互嵌套。'
+  command git --version >/dev/null || stop_install '请先安装 Xcode Command Line Tools。'
+  /bin/mkdir -p "$USER_DATA" || stop_install '无法创建 Xcode 用户目录。'
+  LOCK_DIR="$USER_DATA/.JobsCodeSnippets.lock"
+  /bin/mkdir "$LOCK_DIR" 2>/dev/null || stop_install "已有操作或遗留锁，请核对 $LOCK_DIR"
+  print -r -- "$$" > "$LOCK_DIR/owner" || exit 1
+  LOCKED=1
+}
+
+# 切换前后按相对路径、权限、所有者和文件字节比对，目录内不接受符号链接和特殊文件。
+tree_digest() (
+  cd -P -- "$1" || return 1
+  local scope="${2:-all}" item
+  local -a entries files
+  for item in ./**/*(DN); do
+    if [[ "$scope" == work && ( "$item" == ./.git || "$item" == ./.git/* ) ]]; then
+      continue
+    fi
+    [[ ! -L "$item" && ( -f "$item" || -d "$item" ) ]] || return 1
+    entries+=("$item")
+    [[ ! -f "$item" ]] || files+=("$item")
+  done
+  {
+    if (( ${#entries} )); then
+      printf '%s\0' "${entries[@]}" | /usr/bin/xargs -0 /usr/bin/stat -f '%p %u %g %N' || return 1
+    fi
+    if (( ${#files} )); then
+      printf '%s\0' "${files[@]}" | /usr/bin/xargs -0 /usr/bin/shasum -a 256 || return 1
+    fi
+  } | /usr/bin/shasum -a 256 | /usr/bin/awk '{print $1}'
+)
+
+# 配置仓允许子模块指针，运行态必须有独立 .git 目录。
+check_repo() {
+  local repo="$1" root meta flag marker locks
+  root="$(repo_git "$repo" rev-parse --show-toplevel)" || stop_install "不是 Git 工作树 $repo"
+  meta="$(repo_git "$repo" rev-parse --absolute-git-dir)" || exit 1
+  [[ "${root:A}" == "${repo:A}" && ! -L "$repo/.git" ]] || stop_install "仓库根目录不匹配 $repo"
+  if [[ "$repo" != "$SOURCE_ROOT" ]]; then
+    [[ -d "$repo/.git" && "${meta:A}" == "${repo:A}/.git" ]] || stop_install '运行态 Git 元数据不独立。'
+    if repo_git "$repo" config --get core.worktree >/dev/null; then
+      stop_install '运行态包含外部工作树绑定。'
+    fi
+  fi
+  for marker in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply sequencer \
+                commondir worktrees objects/info/alternates shallow info/sparse-checkout; do
+    [[ ! -e "$meta/$marker" && ! -L "$meta/$marker" ]] || stop_install "不支持或未完成的 Git 状态 $marker"
+  done
+  locks="$(/usr/bin/find "$meta" \( -name '*.lock' -o -type l \) -print -quit)" || exit 1
+  [[ -z "$locks" ]] || stop_install "Git 元数据内有锁或链接 $locks"
+  flag="$(repo_git "$repo" ls-files -v --stage | /usr/bin/awk '/^[^H] / || /^H (160000|120000) / {print "unsafe"}')" || exit 1
+  [[ -z "$flag" ]] || stop_install "检测到冲突、链接、子仓或特殊索引标记 $repo"
+  repo_git "$repo" diff --cached --quiet --no-ext-diff HEAD -- || stop_install "请先处理已暂存的修改 $repo"
+}
+
+inspect_source() {
+  check_repo "$SOURCE_ROOT"
+  SOURCE_GIT="$(repo_git "$SOURCE_ROOT" rev-parse --absolute-git-dir)" || exit 1
+  SOURCE_HEAD="$(repo_git "$SOURCE_ROOT" rev-parse --verify HEAD)" || exit 1
+  BRANCH="$(repo_git "$SOURCE_ROOT" symbolic-ref --quiet --short HEAD)" || stop_install '请先在配置仓检出正常分支。'
+  [[ -f "$SOURCE_ROOT/README.md" && ! -L "$SOURCE_ROOT/README.md" ]] || stop_install '来源缺少根 README.md。'
+  repo_git "$SOURCE_ROOT" ls-files --error-unmatch -- README.md >/dev/null || stop_install '根 README.md 未被源仓跟踪。'
+  log_step "配置仓 $SOURCE_ROOT  分支 $BRANCH  版本 ${SOURCE_HEAD[1,12]}"
+}
+
+# Git 的文件清单不含 .git、忽略项和其它未跟踪的私有文件。
+list_source_files() {
+  repo_git "$SOURCE_ROOT" ls-files --cached -z || return 1
+  repo_git "$SOURCE_ROOT" ls-files --others --exclude-standard -z -- ':(top,glob)*.codesnippet'
+}
+
+copy_worktree() {
+  local list="$RECORD/files" rel absolute
+  local -a snippets
+  list_source_files > "$list" || exit 1
+  while IFS= read -r -d '' rel; do
+    absolute="$SOURCE_ROOT/$rel"
+    [[ -f "$absolute" && ! -L "$absolute" && "${absolute:A}" == "$absolute" ]] || stop_install "源文件缺失或路径不安全 $rel"
+  done < "$list"
+  /usr/bin/tar -cf - -C "$SOURCE_ROOT" --null -T "$list" | /usr/bin/tar -xpf - -C "$CANDIDATE" || stop_install '复制工作文件失败。'
+  snippets=("$CANDIDATE"/*.codesnippet(N.))
+  (( ${#snippets} )) || stop_install '没有可安装的根目录片段。'
+  /usr/bin/plutil -lint -s -- "${snippets[@]}" || stop_install '片段格式错误，原目录保持不变。'
+  log_step "已校验 ${#snippets} 个代码片段和根 README。"
+}
+
+# 只同步发布所需的仓库配置，保留运行态自己的工具设置、钩子和历史记录。
+copy_git_settings() {
+  local entry key value current symref target
+  local -A assigned
+  repo_git "$SOURCE_ROOT" config --local --no-includes --null --list |
+  while IFS= read -r -d '' entry; do
+    key="${entry%%$'\n'*}"
+    value="${entry#*$'\n'}"
+    case "$key" in
+      remote.*.url|remote.*.pushurl|remote.*.fetch|remote.*.push|remote.*.jobspushbranch|\
+      branch.*.remote|branch.*.merge|branch.*.pushremote|remote.pushdefault|push.default|core.quotepath|\
+      filter.jobs-markdown-toc.clean|filter.jobs-markdown-toc.smudge|filter.jobs-markdown-toc.required) ;;
+      *) continue ;;
+    esac
+    if [[ -z "${assigned[$key]-}" ]]; then
+      if repo_git "$CANDIDATE" config --local --get "$key" >/dev/null; then
+        if [[ "$key" == remote.*.url || "$key" == remote.*.pushurl ]]; then
+          current="$(repo_git "$CANDIDATE" config --local --get-all "$key")" || exit 1
+          [[ "$current" == "$(repo_git "$SOURCE_ROOT" config --local --get-all "$key")" ]] || stop_install "两边远端地址不同，请核实 $key"
+        fi
+        repo_git "$CANDIDATE" config --local --unset-all "$key" || exit 1
+      fi
+      assigned[$key]=1
+    fi
+    repo_git "$CANDIDATE" config --local --add "$key" "$value" || exit 1
+  done || stop_install '无法同步仓库本地配置。'
+  if [[ -f "$SOURCE_GIT/jobs-markdown-toc.json" ]]; then
+    /bin/cp -p "$SOURCE_GIT/jobs-markdown-toc.json" "$CANDIDATE/.git/" || exit 1
+  fi
+  repo_git "$SOURCE_ROOT" for-each-ref --format='%(refname) %(symref)' refs/remotes/ > "$RECORD/remote-heads" || exit 1
+  while read -r symref target; do
+    [[ -n "$target" ]] || continue
+    repo_git "$CANDIDATE" symbolic-ref "$symref" "$target" || exit 1
+  done < "$RECORD/remote-heads"
+}
+
+# 旧运行态可能单独配置了 pushurl。核对实际收发地址，避免向另一仓发布。
+verify_remotes() {
+  local name remotes source_urls runtime_urls
+  local direction
+  local -a options
+  remotes="$(repo_git "$SOURCE_ROOT" remote)" || exit 1
+  for name in "${(@f)remotes}"; do
+    [[ -n "$name" ]] || continue
+    for direction in fetch push; do
+      options=(--all)
+      [[ "$direction" != push ]] || options+=(--push)
+      source_urls="$(repo_git "$SOURCE_ROOT" remote get-url "${options[@]}" "$name")" || exit 1
+      runtime_urls="$(repo_git "$CANDIDATE" remote get-url "${options[@]}" "$name")" || exit 1
+      [[ "$source_urls" == "$runtime_urls" ]] || stop_install "远端 $name 的拉取或推送地址不一致，已停止。"
+    done
+  done
+}
+
+# 只在未发布的副本中接收本机对象。无强制 refspec，已有分支必须能快进。
+prepare_git() {
+  local old_head="" old_branch="" changes=""
+  if [[ -e "$RUNTIME/.git" ]]; then
+    check_repo "$RUNTIME"
+    old_branch="$(repo_git "$RUNTIME" symbolic-ref -q --short HEAD)" || stop_install '运行态处于游离状态。'
+    [[ "$old_branch" == "$BRANCH" ]] || stop_install '两边当前分支不同，已停止。'
+    old_head="$(repo_git "$RUNTIME" rev-parse HEAD)" || exit 1
+    changes="$(repo_git "$RUNTIME" status --porcelain=v1 --untracked-files=all --ignored=matching)" || stop_install '读取运行态状态失败。'
+    if [[ -n "$changes" ]]; then
+      [[ "$old_head" == "$SOURCE_HEAD" && "$(tree_digest "$RUNTIME" work)" == "$(tree_digest "$CANDIDATE" work)" ]] ||
+        stop_install '运行态有本地改动或额外文件，请先保存并从运行态发布。'
+    fi
+    /bin/cp -pR "$RUNTIME/.git" "$CANDIDATE/.git" || stop_install '无法复制运行态 Git 数据。'
+  else
+    repo_git "$CANDIDATE" init --quiet --initial-branch="$BRANCH" || stop_install '创建独立 Git 仓库失败。'
+  fi
+
+  repo_git "$CANDIDATE" fetch --quiet --atomic --no-tags --no-write-fetch-head --no-recurse-submodules \
+    --update-head-ok -- "$SOURCE_ROOT" 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*' 'refs/remotes/*:refs/remotes/*' ||
+    stop_install '无法快进本地 Git 引用。请检查独有提交、标签或分支分叉，原目录未替换。'
+  if [[ -n "$old_head" ]]; then
+    repo_git "$CANDIDATE" merge-base --is-ancestor "$old_head" "$SOURCE_HEAD" || stop_install '运行态有配置仓尚未拉取的提交。'
+  fi
+  copy_git_settings
+  verify_remotes
+  repo_git "$CANDIDATE" read-tree HEAD || stop_install '候选索引初始化失败。'
+  check_repo "$CANDIDATE"
+  [[ "$(repo_git "$CANDIDATE" rev-parse HEAD)" == "$SOURCE_HEAD" ]] || stop_install '候选版本不匹配。'
+  repo_git "$CANDIDATE" fsck --no-progress --connectivity-only --no-dangling >/dev/null || stop_install 'Git 对象不完整。'
+  repo_git "$CANDIDATE" status --porcelain >/dev/null || stop_install '请检查目录过滤器和 Node 入口。'
+}
+
+# 不在运行态已被用户改动时回滚。换名前后的完整目录均保留。
+rollback_install() {
+  local record="$1" expected current
+  [[ "$record" == /* && -d "$record" && -O "$record" && ! -L "$record" &&
+     "${record:A:h}" == "${USER_DATA:A}" && "${record:t}" == .JobsCodeSnippets.???????? &&
+     -f "$record/after" && -f "$record/before" && ! -e "$record/rolled-back" ]] || stop_install '记录目录无效或已恢复。'
+  [[ -d "$RUNTIME" ]] || stop_install '当前运行目录已不存在。'
+  current="$(tree_digest "$RUNTIME")" || stop_install '无法核对当前目录。'
+  [[ -n "$current" && "$current" == "$(<"$record/after")" ]] || stop_install '注入后运行态内容或 Git 数据已变，保留现状。'
+  expected="$(<"$record/before")"
+  if [[ "$expected" != absent ]]; then
+    [[ -d "$record/previous" && ! -L "$record/previous" && -n "$expected" &&
+       "$(tree_digest "$record/previous")" == "$expected" ]] || stop_install '原备份缺失或已变化。'
+  fi
+  [[ ! -L "$record/rolled-back" ]] || stop_install '恢复路径是链接，已停止。'
+  RESTORE_FROM="$record/rolled-back"
+  /bin/mv -n "$RUNTIME" "$RESTORE_FROM" || stop_install '移动当前目录失败。'
+  [[ ! -e "$RUNTIME" && ! -L "$RUNTIME" ]] || stop_install '目标被其它进程占用。'
+  [[ "$(tree_digest "$RESTORE_FROM")" == "$current" ]] || stop_install '恢复期间运行态出现新改动，已停止。'
+  if [[ "$expected" != absent ]]; then
+    /bin/mv -n "$record/previous" "$RUNTIME" && [[ ! -e "$record/previous" ]] || stop_install '恢复原备份失败。'
+  fi
+  RESTORE_FROM=""
+  log_step "已恢复注入前状态，换下的目录保留在 $record/rolled-back"
+}
+
+verify_inputs() {
+  local rel original="$1"
+  [[ "$(repo_git "$SOURCE_ROOT" rev-parse HEAD)" == "$SOURCE_HEAD" &&
+     "$(repo_git "$SOURCE_ROOT" symbolic-ref -q --short HEAD)" == "$BRANCH" ]] || stop_install '复制期间源仓分支发生变化。'
+  list_source_files | /usr/bin/cmp -s - "$RECORD/files" || stop_install '复制期间源仓清单发生变化。'
+  while IFS= read -r -d '' rel; do
+    /usr/bin/cmp -s "$SOURCE_ROOT/$rel" "$CANDIDATE/$rel" || stop_install "文件已变化 $rel"
+  done < "$RECORD/files"
+  if [[ "$original" == absent ]]; then
+    [[ ! -e "$RUNTIME" && ! -L "$RUNTIME" ]] || stop_install '目标目录已出现。'
+  else
+    [[ -d "$RUNTIME" && ! -L "$RUNTIME" && "$(tree_digest "$RUNTIME")" == "$original" ]] ||
+      stop_install '注入期间运行态发生变化，没有覆盖。'
+  fi
+}
+
+install_snippets() {
+  local before=absent after="" extra=""
+  inspect_source
+  if [[ -e "$RUNTIME" ]]; then
+    [[ -d "$RUNTIME" ]] || stop_install '目标不是普通目录。'
+    if [[ ! -d "$RUNTIME/.git" ]]; then
+      extra="$(/usr/bin/find "$RUNTIME" -mindepth 1 -print -quit)" || exit 1
+      [[ -z "$extra" ]] || stop_install '目标是已有的非独立仓库或非空目录，请先核对其内容。'
+    fi
+    before="$(tree_digest "$RUNTIME")" || stop_install '目标存在链接、特殊文件或无法读取。'
+  fi
+  RECORD="$(mktemp -d "$USER_DATA/.JobsCodeSnippets.XXXXXXXX")" || exit 1
+  CANDIDATE="$RECORD/candidate"
+  log_step "本次记录 $RECORD"
+  /bin/mkdir "$CANDIDATE" || exit 1
+  copy_worktree
+  prepare_git
+  after="$(tree_digest "$CANDIDATE")" || stop_install '无法核对候选目录。'
+  [[ -n "$after" && -n "$before" ]] || stop_install '校验值为空。'
+  verify_inputs "$before"
+  print -r -- "$before" > "$RECORD/before" || exit 1
+  print -r -- "$after" > "$RECORD/after" || exit 1
+  if [[ "$before" != absent ]]; then
+    RESTORE_FROM="$RECORD/previous"
+    /bin/mv -n "$RUNTIME" "$RESTORE_FROM" || stop_install '备份运行态失败。'
+    [[ "$(tree_digest "$RESTORE_FROM")" == "$before" ]] || stop_install '备份时发现并发修改，停止替换。'
+  fi
+  [[ ! -e "$RUNTIME" && ! -L "$RUNTIME" ]] || stop_install '目标已被其它进程占用。'
+  /bin/mv -n "$CANDIDATE" "$RUNTIME" && [[ ! -e "$CANDIDATE" ]] || stop_install '发布失败，尝试恢复原目录。'
+  RESTORE_FROM=""
+  log_step "✔ 注入完成。请仅在 $RUNTIME 提交并推送，配置仓只拉取。"
+  log_step "需要恢复时，在配置仓执行 ${(q)SCRIPT_PATH} --rollback ${(q)RECORD}"
+}
+
 main() {
-  show_script_intro_and_wait || return $? # 先展示用途、影响范围及确认方式。
-  initialize_script_runtime # 确认后初始化运行选项、路径及日志。
-  run_main_business_flow "$@" # 执行已确认的业务并传递入口参数。
+  show_script_intro_and_wait "$@" || return $?
+  initialize_runtime
+  if (( $# == 0 )); then
+    install_snippets
+  elif (( $# == 2 )) && [[ "$1" == --rollback ]]; then
+    rollback_install "$2"
+  else
+    stop_install '双击直接注入，恢复时仅使用 --rollback 和本次记录目录。'
+  fi
 }
 
 main "$@"

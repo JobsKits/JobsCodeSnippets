@@ -208,6 +208,9 @@ minimumInteritemSpacingForSectionAtIndex:(NSInteger)section{
                                           .registerCollectionViewCellClass(JobsBtnStyleCVCell.class,@"") // 配置链式能力
                                           .registerCollectionElementKindSectionHeaderClass(BaseCollectionReusableView.class,@"") // 配置链式能力
                                           .registerCollectionElementKindSectionFooterClass(BaseCollectionReusableView.class,@"") // 配置链式能力
+//                                          .byRegisterSupplementaryView(UICollectionReusableView.class,
+//                                                                     UICollectionElementKindSectionHeader,
+//                                                                     @"SectionHeader") // 数据源取用时传入相同种类和 ID
                                           .byEdgeInsets(UIEdgeInsetsMake(0, 0, 0, 0)) // 设置 Edge Insets
                                           /// 普通的MJRefreshHeader（触发事件）（二选一）
                                           .byMJRefreshHeader([MJRefreshNormalHeader headerWithRefreshingBlock:^{ // 设置 MJRefresh Header

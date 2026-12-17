@@ -11,7 +11,7 @@
 	<key>IDECodeSnippetVersion</key>
 	<integer>2</integer>
 	<key>IDECodeSnippetContents</key>
-	<string>/// JobsOCExcel：列模型、行模型与 Office 式冻结 0...N 列
+	<string>/// JobsOCExcel：列模型、行模型与 Office 式冻结表头、0...N 行和列
 NSArray&lt;JobsOCExcelColumn *&gt; *columns = @[
     [JobsOCExcelColumn columnWithTitle:@"城市" width:104],
     [JobsOCExcelColumn columnWithTitle:@"一月" width:112],
@@ -24,11 +24,13 @@ NSArray&lt;JobsOCExcelRow *&gt; *rows = @[
 [self.excelView configureWithColumns:columns
                                 rows:rows
                  freezeThroughColumn:0
+                    freezeThroughRow:0
                                style:nil];
 
-/// 固定高度容器可纵向浏览大表；空态按钮交给宿主重新请求数据。
+/// 为网格约束有限高度。未冻结数据在组件内纵向滚动。
+/// 空态按钮交给宿主重新请求数据。
 self.excelView.byOnReloadRequested(^{
-    // 完成请求后调用 configureWithColumns:rows:freezeThroughColumn:style: 替换模型。
+    // 完成请求后调用 configureWithColumns:rows:freezeThroughColumn:freezeThroughRow:style: 替换模型。
 });
 </string>
 	<key>IDECodeSnippetCompletionPrefix</key>
