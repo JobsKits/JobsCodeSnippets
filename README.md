@@ -1,5 +1,7 @@
 # <span id="前言">Xcode@CodeSnippets</span>
 
+![Editor Xcode](https://img.shields.io/badge/editor-Xcode-0369a1) ![Collection Code Snippets](https://img.shields.io/badge/collection-Code%20Snippets-0369a1)
+
 ![Jobs出品，必属精品](https://picsum.photos/1500/400)
 
 <!-- jobs-toc:start -->
