@@ -57,7 +57,7 @@ git remote -v
 ## <span id="jobs-toc-heading-5" data-jobs-toc="v2">三、执行注入 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 在配置仓确认已[快进拉取](../README.md#pull-and-inject)需要的版本。脚本读取已跟踪文件的磁盘内容及根目录新增、未被忽略的 `.codesnippet`，其他未跟踪文件不随注入复制。已跟踪文件的未暂存编辑会跟随注入，日常建议从干净的配置仓执行。
-- 保存 Xcode 中的工作，暂停两边的编辑及 Git 操作。在配置仓双击脚本，或在脚本所在目录执行以下命令。核对来源和目标后直接按回车确认，输入其他内容再回车或按 `Ctrl+C` 取消。
+- 保存 Xcode 中的工作，暂停两边的编辑及 Git 操作。在配置仓双击脚本，或在脚本所在目录执行以下命令。核对来源和目标后直接按回车确认，输入其他内容重问，按 `Ctrl+C` 取消。
 
   ```shell
   /bin/zsh './【MacOS】💉双击安装JobsCodeSnippets.command'

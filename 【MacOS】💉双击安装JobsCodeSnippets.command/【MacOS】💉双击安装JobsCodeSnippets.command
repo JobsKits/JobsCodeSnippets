@@ -525,7 +525,7 @@ jobs_terminal_style_bootstrap() {
 jobs_terminal_style_bootstrap "$0" "$@"
 # <<< Jobs terminal style protection v1 <<<
 
-# 仅渲染自述：标题红色加粗，编号正文蓝色常规字重；非彩色终端输出纯文本。
+# 仅渲染自述：标题绿色加粗，正文绿色常规字重；非彩色终端输出纯文本。
 # JOBS_INPUT_CHOICE_STYLE_BEGIN
 # 只展示提示选项；不读取答案、不改变默认值、返回码或业务环境。
 # URL仅供显示；纯文本日志传color=0。
@@ -855,9 +855,7 @@ jobs_prompt_tee() {
 
 jobs_intro_style() {
   local intro_color=0
-  if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "${TERM:-}" != dumb ] &&
-     [ -z "${NO_COLOR+x}" ] && [ "${PLAIN_OUTPUT:-0}" != 1 ] &&
-     [ "${IS_SOURCETREE_RUNTIME:-0}" != 1 ]; then
+  if [ -t 1 ] && jobs_prompt_color_ready; then
     intro_color=1
   fi
   /usr/bin/awk -v color="$intro_color" -v role="${1:-body}" '
@@ -871,9 +869,9 @@ jobs_intro_style() {
       title = (!numbered && (role == "title" || heading))
       if (role == "auto" && !seen && !numbered) title = 1
       if ($0 !~ /^[[:space:]]*[=━─-]+[[:space:]]*$/) seen = 1
-      printf "%s%s%s\n", esc (title ? "[1;31m" : "[0;34m"), $0, esc "[0m"
+      printf "%s%s%s\n", esc (title ? "[1;32m" : "[0;32m"), $0, esc "[0m"
     }
-  ' | jobs_prompt_filter
+  ' | jobs_url_stream
 }
 # 用脚本真实路径定位配置仓。启动目录和从其它仓库继承的 Git 环境均不参与定位。
 SCRIPT_PATH="${0:A}"
@@ -904,8 +902,11 @@ show_script_intro_and_wait() {
   print -r -- "目标 $RUNTIME" | jobs_intro_style body
   print -r -- "离线执行，不提交、不推送、不重启 Xcode。日志写入 ${LOG_DIR%/}/JobsCodeSnippets.XXXXXXXX.log" | jobs_intro_style body
   [[ -t 0 && -t 2 ]] || { print -u2 -r -- '需要交互终端确认，未执行。'; return 2; }
-  IFS= read -r "answer?$(jobs_prompt_render '直接回车继续，输入其它内容或按 Ctrl+C 取消：')" || return 130
-  [[ -z "$answer" ]] || return 130
+  local jobs_intro_answer=''
+  while true; do
+    IFS= read -r "jobs_intro_answer?按回车继续，Ctrl+C 取消：" || return 130
+    [[ -z "$jobs_intro_answer" ]] && break
+  done
 }
 
 log_step() {
