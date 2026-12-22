@@ -22,6 +22,8 @@
 
 ## 🔥 <span id="前言">前言</span>
 
+> 当前总行数：42（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
 从 `JobsConfigOS` 下的配置子仓，把片段、根 `README.md` 和独立的 [**Git**](https://git-scm.com/) 仓库注入当前用户的 [**Xcode**](https://developer.apple.com/xcode) 运行目录。**配置仓只拉取，运行态负责编辑、提交和推送。** 日常顺序见[上级工程说明](../README.md#pull-and-inject)。
 
 ## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、入口与目录 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
