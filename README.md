@@ -25,7 +25,9 @@
 
 ## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 前言</span><!-- jobs-toc:heading-end -->
 
-> 当前总行数：70（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+> 当前总行数：71（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
+
+[**JobsCodeSnippets 官网**](https://jobskits.github.io/JobsCodeSnippets/) · [本地打开官网](./.官网/index.html)
 
 [拉取与注入](#pull-and-inject) · [运行态提交](#runtime-publish) · [实际目录结构](#repository-layout) · [安装脚本](#repository-script-flows) · [备份与恢复](./【MacOS】💉双击安装JobsCodeSnippets.command/README.md#rollback)
 
