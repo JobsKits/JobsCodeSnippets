@@ -229,12 +229,46 @@ function headingEntries(source) {
   return { entries, edits };
 }
 
+const LINE_COUNT_NOTE = '（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）';
+
+// Count the local [toc] form so expanding the directory never changes the figure.
+export function withLineCount(source, insert = false) {
+  if (!insert && !source.includes('当前总行数')) return source;
+  const heading = scan(source).find(event => event.kind === 'heading' &&
+    /^(?:[一二三四五六七八九十零〇\d]+[、.．])?前言$/.test(inlineText(event.raw).replace(/[\s🔥🔼🔽\uFE0F]/gu, '')));
+  if (!heading) return source;
+
+  const lines = linesOf(source);
+  let index = lines.findIndex(line => line.end === heading.end);
+  if (!/^ {0,3}#/.test(heading.text) && /^ {0,3}(?:=+|-+)\s*$/.test(lines[index + 1]?.text ?? '')) index++;
+  const end = lines[index].end;
+  let first = index + 1;
+  while (first < lines.length && !lines[first].text.trim()) first++;
+  const text = lines[first]?.text.trimEnd() ?? '';
+  const field = /^ {0,3}(?:>[ \t]*)?当前总行数[：:][ \t]*(?:\d+[ \t]*行?)?$/.test(
+    text.endsWith(LINE_COUNT_NOTE) ? text.slice(0, -LINE_COUNT_NOTE.length).trimEnd() : text);
+  if (!field && !insert) return source;
+
+  // Legacy script READMEs sometimes put an old field after the first bullet.
+  const move = !field && /^ {0,3}[-*+]\s+(?![\s<`~])/.test(text) && lines[first + 1]?.text === '' &&
+    /^>\s*当前总行数：\s*(?:\d+\s*行?)?$/.test(lines[first + 2]?.text ?? '');
+  const count = lines.filter(line => !/^\s*(?:$|#|`{3,}|~{3,})/.test(line.text)).length + (field || move ? 0 : 1);
+  const row = `> 当前总行数：${count}${LINE_COUNT_NOTE}`;
+  if (field) return source.slice(0, lines[first].start) + row + source.slice(lines[first].end);
+  if (move) source = source.slice(0, lines[first].end) + source.slice(lines[first + 2].end);
+
+  const tail = source.slice(end);
+  const eol = tail.match(/^\r?\n/)?.[0] ?? source.match(/\r?\n/)?.[0] ?? '\n';
+  const gap = /^\r?\n[^\r\n]/.test(tail) ? eol : '';
+  return source.slice(0, end) + eol + eol + row + gap + tail;
+}
+
 export function smudgeMarkdown(source) {
-  return sourceForm(source);
+  return withLineCount(sourceForm(source));
 }
 
 export function cleanMarkdown(source) {
-  const local = sourceForm(source);
+  const local = smudgeMarkdown(source);
   const tokens = scan(local).filter(event => event.kind === 'toc');
   if (!tokens.length) return local;
   const eol = local.includes('\r\n') ? '\r\n' : '\n';
@@ -273,12 +307,32 @@ function decode(bytes) {
   return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes);
 }
 
+export function sameDirectory(left, right) {
+  // Git and Node can spell the same Windows path with different casing.
+  const first = fs.statSync(left, { bigint: true });
+  const second = fs.statSync(right, { bigint: true });
+  return first.isDirectory() && second.isDirectory() && first.dev === second.dev && first.ino === second.ino;
+}
+
+// Files without [toc] get only the effective-line statistic.
+const countOnly = new Set();
+
+function currentDocument(file, source) {
+  if (!countOnly.has(file)) return checkMarkdown(source);
+  return source.includes(LINE_COUNT_NOTE) && withLineCount(source, true) === source &&
+    !inspectMarkdown(source).tocCount && cleanMarkdown(source) === source;
+}
+
 function managedFiles() {
   const file = path.join(ROOT, MANIFEST);
   if (!fs.existsSync(file) && SCRIPT === 'Scripts/MarkdownToc.mjs') return ['README.md'];
   const manifest = JSON.parse(decode(fs.readFileSync(file)));
   if (manifest.version !== 1 || !Array.isArray(manifest.files) || !manifest.files.length) throw new Error('目录清单缺失或无效。');
-  const files = manifest.files;
+  const extra = manifest.countOnly ?? [];
+  if (!Array.isArray(extra)) throw new Error('行数清单格式无效。');
+  countOnly.clear();
+  for (const file of extra) countOnly.add(file);
+  const files = [...manifest.files, ...extra];
   if (new Set(files).size !== files.length || files.some(value => typeof value !== 'string' ||
     path.posix.isAbsolute(value) || value.includes('\\') || value.split('/').some(part => !part || part === '.' || part === '..') || !/\.md$/i.test(value))) {
     throw new Error('目录清单路径重复、越界或不是 .md 文档。');
@@ -294,7 +348,7 @@ function readDocument(relative) {
     if (fs.lstatSync(current).isSymbolicLink()) throw new Error(`跳过符号链接：${relative}`);
   }
   const nearest = execFileSync('git', ['-C', path.dirname(current), 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
-  if (fs.realpathSync(nearest) !== fs.realpathSync(ROOT)) throw new Error(`清单越过独立 Git 边界：${relative}`);
+  if (!sameDirectory(nearest, ROOT)) throw new Error(`清单越过独立 Git 边界：${relative}`);
   return decode(fs.readFileSync(current));
 }
 
@@ -329,8 +383,8 @@ function requireRepository() {
   if (['GIT_DIR', 'GIT_WORK_TREE', 'GIT_COMMON_DIR'].some(key => process.env[key])) {
     throw new Error('管理命令不接受 GIT_DIR / GIT_WORK_TREE / GIT_COMMON_DIR 定位覆盖；请在目标仓库正常环境运行。');
   }
-  if (fs.realpathSync(git(['rev-parse', '--show-toplevel']).trim()) !== fs.realpathSync(ROOT)) {
-    throw new Error('安装器必须位于目标仓库的 Scripts 目录，不能改写父仓配置。');
+  if (!sameDirectory(git(['rev-parse', '--show-toplevel']).trim(), ROOT)) {
+    throw new Error('安装器必须位于目标仓库的 .jobs-markdown-toc 目录，不能改写父仓配置。');
   }
 }
 
@@ -351,14 +405,119 @@ function shellQuote(value) {
   return "'" + value.replaceAll("'", "'\\''") + "'";
 }
 
+// Use a known stable launcher only when it resolves to this exact Node executable.
+export function persistentNodeExecutable(executable = process.execPath, platform = process.platform, environment = process.env) {
+  const candidates = [];
+  const hostPath = platform === 'win32' ? path.win32 : path.posix;
+  if (platform === 'win32') {
+    const locations = [[environment.NVM_SYMLINK, 'node.exe'],
+      [environment.ProgramW6432, 'nodejs', 'node.exe'], [environment.ProgramFiles, 'nodejs', 'node.exe']];
+    for (const [directory, ...suffix] of locations) {
+      if (directory && hostPath.parse(directory).root.length > 1) candidates.push(hostPath.join(directory, ...suffix));
+    }
+  } else {
+    const keg = executable.match(/^(.*)\/Cellar\/(node(?:@[0-9]+)?)\/[^/]+\/bin\/node$/);
+    if (keg) {
+      const [, prefix, formula] = keg;
+      candidates.push(hostPath.join(prefix, 'opt', formula, 'bin', 'node'));
+      if (formula === 'node') candidates.push(hostPath.join(prefix, 'bin', 'node'));
+    }
+  }
+  const resolved = fs.realpathSync(executable);
+  for (const candidate of candidates) {
+    try {
+      if (fs.realpathSync(candidate) === resolved) return candidate;
+    } catch { /* The stable launcher may not be installed. */ }
+  }
+  return executable;
+}
+
 function expectedConfiguration() {
-  const node = shellQuote(process.execPath.replaceAll('\\', '/'));
+  const node = shellQuote(persistentNodeExecutable().replaceAll('\\', '/'));
   return { [KEYS[0]]: [`${node} ${shellQuote(SCRIPT)} clean`],
     [KEYS[1]]: [`${node} ${shellQuote(SCRIPT)} smudge`], [KEYS[2]]: ['true'] };
 }
 
 function statePath() {
   return path.resolve(ROOT, git(['rev-parse', '--git-path', 'jobs-markdown-toc.json']).trim());
+}
+
+function sourceUpdates(files) {
+  return files.map(file => {
+    const before = readDocument(file);
+    const after = smudgeMarkdown(before);
+    if (!currentDocument(file, cleanMarkdown(after))) throw new Error(`文档的目录或行数标记无效，未修改文件：${file}`);
+    return { file, before, after };
+  });
+}
+
+function refreshSourceStats(updates) {
+  const index = path.resolve(ROOT, git(['rev-parse', '--git-path', 'index']).trim());
+  if (!fs.existsSync(index)) return 0;
+  const lock = `${index}.lock`;
+  const temporary = `${index}.jobs-toc-${process.pid}-${Date.now()}`;
+  let descriptor;
+  let ownsLock = false;
+  try {
+    descriptor = fs.openSync(lock, 'wx', fs.statSync(index).mode & 0o777);
+    ownsLock = true;
+    const before = fs.readFileSync(index);
+    fs.writeFileSync(temporary, before, { flag: 'wx', mode: 0o600 });
+    const env = { ...process.env, GIT_INDEX_FILE: temporary };
+    const staged = git(['ls-files', '--stage', '-z'], { env });
+    const flags = git(['ls-files', '-v', '-z'], { env });
+    const fileMode = git(['config', '--type=bool', '--default', 'true', '--get', 'core.filemode'], { env }).trim() === 'true';
+    const normal = new Set(flags.split('\0').filter(value => value.startsWith('H ')).map(value => value.slice(2)));
+    const entries = staged.split('\0').filter(Boolean).map(value => value.match(/^(\d+) ([0-9a-f]+) (\d)\t([\s\S]*)$/));
+    const candidates = [];
+    for (const update of updates) {
+      const matches = entries.filter(entry => entry && entry[4] === update.file);
+      if (!normal.has(update.file) || matches.length !== 1 || matches[0][3] !== '0' || !/^100(?:644|755)$/.test(matches[0][1])) continue;
+      if (readDocument(update.file) !== update.after) throw new Error(`文档被并发修改：${update.file}`);
+      const executable = Boolean(fs.statSync(path.join(ROOT, update.file)).mode & 0o100);
+      if (fileMode && executable !== (matches[0][1] === '100755')) continue;
+      const oid = git(['hash-object', `--path=${update.file}`, '--stdin'], { env, input: update.after }).trim();
+      if (oid === matches[0][2]) candidates.push(update);
+    }
+    if (!candidates.length) return 0;
+    // Git's size shortcut can reject a freshly smudged file as dirty. Update a
+    // locked copy, then accept only stat changes; partial staging stays intact.
+    git(['-c', 'core.ignorestat=false', 'update-index', '-z', '--stdin'], {
+      env, input: candidates.map(update => update.file).join('\0') + '\0'
+    });
+    if (git(['ls-files', '--stage', '-z'], { env }) !== staged || git(['ls-files', '-v', '-z'], { env }) !== flags) {
+      throw new Error('索引内容、模式或标记发生变化，未写回真实索引。');
+    }
+    for (const update of candidates) {
+      if (readDocument(update.file) !== update.after) throw new Error(`文档被并发修改，未写回索引：${update.file}`);
+    }
+    if (!fs.readFileSync(index).equals(before)) throw new Error('索引被并发修改，未写回缓存。');
+    const refreshed = fs.readFileSync(temporary);
+    if (refreshed.equals(before)) return 0;
+    fs.writeFileSync(descriptor, refreshed);
+    fs.closeSync(descriptor);
+    descriptor = undefined;
+    fs.renameSync(lock, index);
+    ownsLock = false;
+    return candidates.length;
+  } catch (error) {
+    throw new Error(`文档已恢复，但索引状态缓存未刷新；暂存内容未替换。请结束其它 Git 操作并核实索引权限，再运行 node ${SCRIPT} restore：${error.message}`);
+  } finally {
+    if (descriptor !== undefined) fs.closeSync(descriptor);
+    if (ownsLock) fs.unlinkSync(lock);
+    if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
+    if (fs.existsSync(`${temporary}.lock`)) fs.unlinkSync(`${temporary}.lock`);
+  }
+}
+
+function restore() {
+  requireRepository();
+  // Restore the current bytes, including local edits; never check out an older blob.
+  const updates = sourceUpdates(managedFiles());
+  replaceDocuments(updates);
+  const refreshed = refreshSourceStats(updates);
+  const count = updates.filter(update => update.before !== update.after).length;
+  console.log(`已将 ${count} 份文档恢复为本地 [toc]；其余 ${updates.length - count} 份保持原样，刷新 ${refreshed} 份匹配文档的索引状态缓存。正文、暂存内容和 Git 配置未替换。`);
 }
 
 function install() {
@@ -378,12 +537,7 @@ function install() {
   if (state && (state.version !== 1 || JSON.stringify(current) !== JSON.stringify(state.installed))) {
     throw new Error('过滤器配置已被其他操作改动，保留现场并停止安装。');
   }
-  const updates = files.map(file => {
-    const before = readDocument(file);
-    const after = smudgeMarkdown(before);
-    if (!checkMarkdown(cleanMarkdown(after))) throw new Error(`文档没有有效 [toc]，未安装过滤器：${file}`);
-    return { file, before, after };
-  });
+  const updates = sourceUpdates(files);
   const installed = expectedConfiguration();
   const next = { version: 1, previous: state?.previous ?? current, installed };
   // Keep the recovery record before touching config; only this driver's keys are changed.
@@ -397,7 +551,8 @@ function install() {
     else fs.unlinkSync(stateFile);
     throw error;
   }
-  console.log(`已启用本仓 ${files.length} 份文档的过滤器：本地 [toc] → 暂存时生成折叠目录。未暂存、提交或推送。`);
+  refreshSourceStats(updates);
+  console.log(`已启用本仓 ${files.length} 份文档的双向过滤器：暂存时生成折叠目录，检出时还原 [toc]；现有本地目录已恢复。未暂存、提交或推送。`);
 }
 
 function uninstall() {
@@ -433,6 +588,8 @@ function main(args) {
     process.stdout.write(mode === 'clean' ? cleanMarkdown(source) : smudgeMarkdown(source));
   } else if (mode === 'install') {
     install();
+  } else if (mode === 'restore') {
+    restore();
   } else if (mode === 'uninstall') {
     uninstall();
   } else if (mode === 'check') {
@@ -441,25 +598,32 @@ function main(args) {
     const files = managedFiles();
     for (const file of files) {
       try {
-        if (!checkMarkdown(decode(git(['show', `:${file}`], { encoding: 'buffer' })))) errors.push(file);
+        if (!currentDocument(file, decode(git(['show', `:${file}`], { encoding: 'buffer' })))) errors.push(file);
       } catch (error) { errors.push(`${file}（未暂存、已删除或格式错误）`); }
     }
-    if (errors.length) throw new Error(`暂存区目录缺失或过期；请整文件暂存对应文档：\n${errors.join('\n')}`);
-    console.log(`暂存区 ${files.length} 份文档的目录与其正文一致。`);
+    if (errors.length) throw new Error(`暂存区目录或行数缺失或过期；请整文件暂存对应文档：\n${errors.join('\n')}`);
+    console.log(`暂存区 ${files.length} 份文档的目录或行数校验通过。`);
   } else if (mode === 'verify') {
     requireRepository();
     const files = managedFiles();
     for (const file of files) {
       const source = readDocument(file);
+      if (source !== smudgeMarkdown(source)) {
+        throw new Error(`本地目录或行数需要刷新：${file}；请运行 node ${SCRIPT} restore 后复查。`);
+      }
       const generated = cleanMarkdown(source);
-      if (!inspectMarkdown(source).tocCount || smudgeMarkdown(generated) !== smudgeMarkdown(source) || cleanMarkdown(generated) !== generated) {
+      if (!currentDocument(file, generated) || smudgeMarkdown(generated) !== source || cleanMarkdown(generated) !== generated) {
         throw new Error(`文档转换往返验证失败：${file}`);
       }
     }
-    console.log(`工作区 ${files.length} 份文档转换往返与幂等验证通过；未修改文件或暂存区。`);
+    console.log(`工作区 ${files.length} 份文档的本地目录和行数正常，转换往返与幂等验证通过；未修改文件或暂存区。`);
   } else if (mode === 'status') {
     requireRepository();
-    for (const key of KEYS) console.log(`${key} = ${localValues(key).join(', ') || '(未配置)'}`);
+    for (const key of KEYS) {
+      const result = spawnSync('git', ['config', '--show-origin', '--get', key], { cwd: ROOT, encoding: 'utf8' });
+      if (result.status !== 0 && result.status !== 1) throw new Error(result.stderr || '无法读取有效过滤器配置。');
+      console.log(`${key} = ${result.status === 0 ? result.stdout.trim() : '(未配置)'}`);
+    }
     console.log(`受控文档：${managedFiles().length} 份；清单：${MANIFEST}`);
   } else if (mode === 'preview') {
     const files = managedFiles();
@@ -467,7 +631,7 @@ function main(args) {
     if (!files.includes(file)) throw new Error('preview 只能读取已登记的相对文档路径。');
     process.stdout.write(cleanMarkdown(readDocument(file)));
   } else if (!mode || mode === 'help') {
-    console.log(`用法：node ${SCRIPT} install | status | uninstall | check | verify | preview [相对文档路径]\nclean / smudge 仅供 Git 从标准输入调用；check 读取原始暂存区，verify 只读核对工作区，preview 不写文件。`);
+    console.log(`用法：node ${SCRIPT} install | restore | status | uninstall | check | verify | preview [相对文档路径]\nclean / smudge 仅供 Git 从标准输入调用；restore 仅还原当前工作文件，check 读取原始暂存区，verify 严格核对本地 [toc] 与转换，preview 不写文件。`);
   } else {
     throw new Error(`未知模式：${mode}`);
   }

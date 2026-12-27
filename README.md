@@ -9,24 +9,39 @@
 <details>
 <summary>📚 目录（点击展开 / 收起）</summary>
 
-- [一、背景介绍](#jobs-toc-heading-1)
-- [二、使用方式](#jobs-toc-heading-2)
+- [🔥 前言](#jobs-toc-heading-1)
+- [一、背景介绍](#jobs-toc-heading-2)
+- [二、使用方式](#jobs-toc-heading-3)
   - [2.1、在配置仓拉取并注入](#pull-and-inject)
   - [2.2、在运行态检查、提交和推送](#runtime-publish)
-  - [2.3、手动检查片段](#jobs-toc-heading-5)
+  - [2.3、手动检查片段](#jobs-toc-heading-6)
 - [三、实际目录结构](#repository-layout)
-  - [3.1、配置子仓与远端地址](#jobs-toc-heading-7)
+  - [3.1、配置子仓与远端地址](#jobs-toc-heading-8)
 - [四、安装脚本](#repository-script-flows)
-  - [【MacOS】💉双击安装JobsCodeSnippets.command](#jobs-toc-heading-9)
+  - [【MacOS】💉双击安装JobsCodeSnippets.command](#jobs-toc-heading-10)
 
 </details>
 <!-- jobs-toc:end -->
+
+## <span id="jobs-toc-heading-1" data-jobs-toc="v2">🔥 前言</span><!-- jobs-toc:heading-end -->
+
+> 当前总行数：70（有效行，不计空行、以 # 开头的行和代码围栏行，代码正文计入）
 
 [拉取与注入](#pull-and-inject) · [运行态提交](#runtime-publish) · [实际目录结构](#repository-layout) · [安装脚本](#repository-script-flows) · [备份与恢复](./【MacOS】💉双击安装JobsCodeSnippets.command/README.md#rollback)
 
 ---
 
 [**Xcode**](https://developer.apple.com/xcode) 把新建和修改的片段写在当前用户的 `CodeSnippets` 目录。**只在配置仓拉取，只在运行态提交和推送。** 两处使用同一个远程仓库，各自拥有独立的 [**Git**](https://git-scm.com/) 历史副本、索引和工作区。
+
+## <span id="jobs-toc-heading-2" data-jobs-toc="v2">一、背景介绍 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+
+- 实操发现，由于 **Xcode** 自身的功能不足，导致我们经常在重写一些系统父类方法时容易忘了调用 `super`，从而出现一些很难排查的诡异bug；
+- **Xcode** 虽然有模糊匹配的代码提醒，但代码提醒只能帮你写方法名，而**code snippets** 还可以帮你填充一些默认的方法实现，或者直接移动光标到方法体内，省去几次光标操作；
+- 一些常用的写法本身语法可能比较复杂，难以记忆，例如：实现一个类的单例、使用 `swizzle` 来重写系统控件的方法、block 在不同地方的语法不同等；
+- 一些代码本身看似简单，但由于特别常用，所以使用 **code snippets** 可以大大节省时间；
+- <font color=red>**特别鸣谢**</font>：[**QMUI_iOS_CodeSnippets**](https://github.com/QMUI/QMUI_iOS_CodeSnippets.git)
+
+## <span id="jobs-toc-heading-3" data-jobs-toc="v2">二、使用方式 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 | 位置 | 日常操作 |
 | --- | --- |
@@ -39,16 +54,6 @@ flowchart LR
     C -->|本地注入| X["Xcode 运行态"]
     X -->|人工提交并推送| R
 ```
-
-## <span id="jobs-toc-heading-1" data-jobs-toc="v2">一、背景介绍 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
-
-- 实操发现，由于 **Xcode** 自身的功能不足，导致我们经常在重写一些系统父类方法时容易忘了调用 `super`，从而出现一些很难排查的诡异bug；
-- **Xcode** 虽然有模糊匹配的代码提醒，但代码提醒只能帮你写方法名，而**code snippets** 还可以帮你填充一些默认的方法实现，或者直接移动光标到方法体内，省去几次光标操作；
-- 一些常用的写法本身语法可能比较复杂，难以记忆，例如：实现一个类的单例、使用 `swizzle` 来重写系统控件的方法、block 在不同地方的语法不同等；
-- 一些代码本身看似简单，但由于特别常用，所以使用 **code snippets** 可以大大节省时间；
-- <font color=red>**特别鸣谢**</font>：[**QMUI_iOS_CodeSnippets**](https://github.com/QMUI/QMUI_iOS_CodeSnippets.git)
-
-## <span id="jobs-toc-heading-2" data-jobs-toc="v2">二、使用方式 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 ### 2.1、<span id="pull-and-inject">在配置仓拉取并注入</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
@@ -89,7 +94,7 @@ git -C "$runtime" remote -v
 - 审阅并提交后，从运行态将本地 `main` 普通推送到所选远端的 `main`。如果两条线路都要发布，确认它们指向同一个最终提交。
 - 若推送被拒绝，先核对双方独有提交和文件差异。不要强推、改从配置仓推送或用重新注入覆盖未发布的工作。
 
-### <span id="jobs-toc-heading-5" data-jobs-toc="v2">2.3、手动检查片段 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-6" data-jobs-toc="v2">2.3、手动检查片段 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 - 打开 Xcode 用户数据目录，确认每个 `.codesnippet` 文件直接位于 `CodeSnippets` 根目录。首次安装前该目录可能尚未创建。不要在里面再套一层 `JobsCodeSnippets`。
 
@@ -116,7 +121,7 @@ git -C "$runtime" remote -v
     └── README.md
 ```
 
-### <span id="jobs-toc-heading-7" data-jobs-toc="v2">3.1、配置子仓与远端地址 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-8" data-jobs-toc="v2">3.1、配置子仓与远端地址 <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a></span><!-- jobs-toc:heading-end -->
 
 `JobsConfigOS` 的 `.gitmodules` 用 `path` 指定本地目录，用 `url` 指定实际克隆地址。因 [**GitHub**](https://github.com) 和 [**Gitee**](https://gitee.com) 上的仓名不同，父仓登记了完整的 Gitee 地址。
 
@@ -136,7 +141,7 @@ git -C "$runtime" remote -v
 
 ## 四、<span id="repository-script-flows">安装脚本</span> <a href="#前言" style="font-size:17px; color:green;"><b>🔼</b></a> <a href="#🔚" style="font-size:17px; color:green;"><b>🔽</b></a>
 
-### <span id="jobs-toc-heading-9" data-jobs-toc="v2">[【MacOS】💉双击安装JobsCodeSnippets.command](./【MacOS】💉双击安装JobsCodeSnippets.command/【MacOS】💉双击安装JobsCodeSnippets.command)</span><!-- jobs-toc:heading-end -->
+### <span id="jobs-toc-heading-10" data-jobs-toc="v2">[【MacOS】💉双击安装JobsCodeSnippets.command](./【MacOS】💉双击安装JobsCodeSnippets.command/【MacOS】💉双击安装JobsCodeSnippets.command)</span><!-- jobs-toc:heading-end -->
 
 > **目的** 将配置子仓中已拉取的代码片段、配套文档和仓库历史离线注入当前用户的 Xcode 运行态。
 
