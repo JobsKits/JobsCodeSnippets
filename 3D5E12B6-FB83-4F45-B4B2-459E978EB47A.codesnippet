@@ -9,10 +9,13 @@
 	</array>
 	<key>IDECodeSnippetContents</key>
 	<string>@jobs_weakify(self)
-dispatch_async(dispatch_get_main_queue(), ^(){
+dispatch_async(dispatch_get_main_queue(), ^{
     @jobs_strongify(self)
+    if (!self) {
+        return;
+    }
     &lt;#code#&gt;
-});return nil;</string>
+});</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>3D5E12B6-FB83-4F45-B4B2-459E978EB47A</string>
 	<key>IDECodeSnippetLanguage</key>

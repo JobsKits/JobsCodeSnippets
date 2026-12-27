@@ -8,109 +8,82 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>#pragma mark —— DDNetworking网络请求
--(void)getBankcardBanklist:(jobsByIDBlock _Nullable)block{
-    NSDictionary *parameters = @{
-        @&quot;address&quot;:@&quot;&quot;,// 开户地址
-        @&quot;bankAccount&quot;:@&quot;&quot;,// 银行账号
-        @&quot;bankId&quot;:@&quot;&quot;,// 银行卡id
-        @&quot;realName&quot;:@&quot;&quot;,// 持卡人姓名
-    };
-    RequestTool *config = RequestTool.new;
-    config.languageType = self.currentLanguageType;
-    [RequestTool setupPublicParameters:config];
-    @jobs_weakify(self)
-    DDNetworkingPrepare // 配置
-    [DDNetworkingAPI requestApi:NSObject.bankcardBanklistGET.funcName
-                     parameters:nil
-                   successBlock:^(DDResponseModel *data) {
-        @jobs_strongify(self)
-        if (block) block(data);
-    } failureBlock:^(id data) {
-        [DDNetworkingAPI handleError:data];
-    }];
-}
-#pragma mark —— YTK网络请求
-/// 普通的单个请求
--(jobsByVoidBlock)loadCacheData{
-    return ^(){
-        GetCustomerContactApi *api = GetCustomerContactApi.initByParameters(nil);
+	<string>/// 单请求、并行和接力三种用法独立调用。
+/// 同名 .h 引入 YTKNetworkExtra、GetCustomerContactApi、GetImageApi、GetUserInfoApi 和 JobsYTKDemoService。
+/// Prop_strong(nullable)JobsYTKDemoRun *relayRun;
+
+#pragma mark —— 单请求
+-(jobsByVoidBlock _Nonnull)jobsLoadExampleCache{
+    return ^{
+        GetCustomerContactApi *api = GetCustomerContactApi.new;
+        api.byURLParameters(nil)
+            .byBodyParameters(nil)
+            .byHeaderParameters(nil)
+            .handleErr();
         if ([api loadCacheWithError:nil]) {
-            NSDictionary *json = api.responseJSONObject;
-            NSLog(@&quot;json = %@&quot;, json);
-            // show cached data
+            JobsResponseModel *cached = JobsMapResponseModelBy(api);
+            &lt;#展示缓存 cached，随后刷新#&gt;
         }
-
-        [api startWithCompletionBlockWithSuccess:^(YTKBaseRequest *request) {
-            /// 以下是我们需要的值
-            JobsResponseModel *responseModel = JobsResponseModel.byData(request.responseObject);
-            if(responseModel.code == HTTPResponseCodeSuccess){
-                NSLog(@&quot;update ui&quot;);
+        api.byCompletion(^(YTKBaseRequest *request) {
+            JobsResponseModel *response = JobsMapResponseModelBy(request);
+            if (response &amp;&amp; response.code == HTTPResponseCodeSuccess) {
+                &lt;#展示 response#&gt;
             }
-        } failure:^(YTKBaseRequest *request) {
-            NSLog(@&quot;failed&quot;);
-        }];
+        }, ^(YTKBaseRequest *request) {
+            JobsLog(@"请求失败 %@", request.error);
+        })
+            .byStart();
     };
-}
-/// 多请求の同步请求
--(jobsByVoidBlock)sendBatchRequest{
-    return ^(){
-        GetImageApi *a = GetImageApi.initByParameters(nil);
-        GetImageApi *b = GetImageApi.initByParameters(nil);
-        GetImageApi *c = GetImageApi.initByParameters(nil);
-        GetUserInfoApi *d = GetUserInfoApi.initByParameters(nil);
-        
-        YTKBatchRequest *batchRequest = [YTKBatchRequest.alloc initWithRequestArray:@[a, b, c, d]];
-        [batchRequest startWithCompletionBlockWithSuccess:^(YTKBatchRequest *batchRequest) {
-            NSLog(@&quot;succeed&quot;);
-            NSArray *requests = batchRequest.requestArray;
-            GetImageApi *a = (GetImageApi *)requests[0];
-            GetImageApi *b = (GetImageApi *)requests[1];
-            GetImageApi *c = (GetImageApi *)requests[2];
-            GetUserInfoApi *user = (GetUserInfoApi *)requests[3];
-            ///deal with requests result ...
-            NSLog(@&quot;%@, %@, %@, %@&quot;, a, b, c, user);
-            
-            /// 以下是我们需要的值
-            a.responseObject;
-            b.responseObject;
-            c.responseObject;
-            user.responseObject;
-            
-        } failure:^(YTKBatchRequest *batchRequest) {
-            NSLog(@&quot;failed&quot;);
-        }];
-    };
-}
-/// 多请求の链式请求。链式请求的结果集体现在&lt;YTKChainRequestDelegate&gt;
--(jobsByVoidBlock)sendChainRequest{
-    @jobs_weakify(self)
-    return ^(){
-        @jobs_strongify(self)
-        RegisterApi *reg = RegisterApi.initByParameters(nil);
-        YTKChainRequest *chainReq = YTKChainRequest.new;
-        [chainReq addRequest:reg
-                    callback:^(YTKChainRequest *chainRequest,
-                               YTKBaseRequest *baseRequest) {
-            
-            RegisterApi *result = (RegisterApi *)baseRequest;
-            /// 在链式请求中，下一个请求的参数来源于上一个请求的结果
-            GetUserInfoApi *api = GetUserInfoApi.initByParameters(@{@&quot;KKK&quot;:result.userId});
-            [chainRequest addRequest:api callback:nil];
-        }];
-        chainReq.byDelegate(self); // 设置代理
-        [chainReq start];// start to send request
-    };
-}
-#pragma mark —— YTKChainRequestDelegate
--(void)chainRequestFinished:(YTKChainRequest *)chainRequest{
-    NSLog(@&quot;all requests are done&quot;);
 }
 
--(void)chainRequestFailed:(YTKChainRequest *)chainRequest
-        failedBaseRequest:(YTKBaseRequest*)request{
-    NSLog(@&quot;some one of request is failed&quot;);
-}</string>
+#pragma mark —— 并行请求
+-(jobsByVoidBlock _Nonnull)jobsSendExampleBatch{
+    return ^{
+        YTKBatchRequest.initByRequestArray(@[
+            GetImageApi.initByBodyParameters(nil),
+            GetUserInfoApi.initByURLParameters(nil)
+        ])
+            .byCompletion(^(YTKBatchRequest *batch) {
+                /// 按传入顺序取回请求，响应完成时间不改变下标。
+                YTKRequest *imageRequest = batch.requestArray[0];
+                YTKRequest *userRequest = batch.requestArray[1];
+                &lt;#处理 imageRequest 和 userRequest#&gt;
+            }, ^(YTKBatchRequest *batch) {
+                JobsLog(@"并行请求失败 %@", batch.failedRequest.error);
+            })
+            .byStart();
+    };
+}
+
+#pragma mark —— 接力请求
+/// 在主线程调用，第二步参数取自第一步响应。
+-(jobsByVoidBlock _Nonnull)jobsSendExampleRelay{
+    @jobs_weakify(self)
+    return ^{
+        @jobs_strongify(self)
+        if (!self) {
+            return;
+        }
+        if (self.relayRun) {
+            self.relayRun.cancel();
+        }
+        self-&gt;_relayRun = [JobsYTKDemoService runRelayForVerb:JobsYTKDemoVerbGET
+                                                  completion:^(NSArray&lt;NSDictionary&lt;NSString *, id&gt; *&gt; *results,
+                                                               NSError *error) {
+            @jobs_strongify(self)
+            if (!self) {
+                return;
+            }
+            self-&gt;_relayRun = nil;
+            if (error) {
+                JobsLog(@"接力请求失败 %@", error);
+                return;
+            }
+            &lt;#处理两步响应 results#&gt;
+        }];
+    };
+}
+/// 页面退出时对已有 relayRun 判空后调用 cancel()，取消后不再回调。</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>F7937B89-F410-4EBE-A942-B00EA5AC5F23</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -118,7 +91,7 @@
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>猿题库网络请求（示例）</string>
+	<string>YTKNetwork 单请求、并行请求和 JobsYTKDemoService 接力请求</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@猿题库网络请求（示例）</string>
 	<key>IDECodeSnippetUserSnippet</key>

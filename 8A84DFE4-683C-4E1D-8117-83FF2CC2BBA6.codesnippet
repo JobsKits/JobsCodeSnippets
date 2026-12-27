@@ -13,9 +13,12 @@
     @jobs_weakify(self)
     return ^(UIView *_Nonnull view) {
         @jobs_strongify(self)
-        self.popupParameter.dragEnable = YES;
-        self.popupParameter.disuseBackgroundTouchHide = YES;/// 禁止点击背景消失弹框
-        [view tf_showSlide:NSObject.mainWindow()
+        if (!self || !self.view.window) {
+            return;
+        }
+        self.popupParameter.byDragEnable(YES)
+            .byDisuseBackgroundTouchHide(YES);
+        [view tf_showSlide:self.view.window
                  direction:PopupDirectionContainerCenter
                 popupParam:self.popupParameter];
     };
@@ -25,7 +28,10 @@
     @jobs_weakify(self)
     return ^(UIView *_Nonnull view) {
         @jobs_strongify(self)
-        [view tf_showSlide:NSObject.mainWindow()
+        if (!self || !self.view.window) {
+            return;
+        }
+        [view tf_showSlide:self.view.window
                  direction:PopupDirectionContainerCenter
                 popupParam:self.tipsParameter];
     };

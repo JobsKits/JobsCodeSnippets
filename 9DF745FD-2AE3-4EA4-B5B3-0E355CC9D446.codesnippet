@@ -8,71 +8,64 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>/// 一般的基础数据类型
-#pragma mark —— @property(nonatomic,assign)BOOL isHiddenNavigationBar
-JobsKey(_isHiddenNavigationBar)
-@dynamic isHiddenNavigationBar;
--(BOOL)isHiddenNavigationBar{//默认不显示
-    return [Jobs_getAssociatedObject(_isHiddenNavigationBar) boolValue];
+	<string>/// 在自建分类的 .h 引入 JobsDefines.h、JobsBlock.h 和 JobsModel.h，声明以下属性。
+/// Prop_assign()BOOL jobsDemoHidden;
+/// Prop_assign()CGSize jobsDemoSize;
+/// Prop_assign()CGPoint jobsDemoPoint;
+/// Prop_strong()UIViewModel *jobsDemoModel;
+/// Prop_copy(nullable)jobsByVoidBlock jobsDemoAction;
+
+/// .m 的 @implementation 内，使用专属 key 防止与其他分类冲突。
+JobsKey(_jobsDemoHidden)
+-(BOOL)jobsDemoHidden{
+    return [Jobs_getAssociatedObject(_jobsDemoHidden) boolValue];
 }
 
--(void)setIsHiddenNavigationBar:(BOOL)isHiddenNavigationBar{
-    [self.navigationController setNavigationBarHidden:isHiddenNavigationBar animated:true];
-    Jobs_setAssociatedRETAIN_NONATOMIC(_isHiddenNavigationBar, @(isHiddenNavigationBar))
-}
-/// 结构体 CGSize
-#pragma mark —— @property(nonatomic,assign)CGSize size;
-JobsKey(_size)
-@dynamic size;
--(CGSize)size{
-    CGSize Size = [Jobs_getAssociatedObject(_size) CGSizeValue];
-    if (CGSizeEqualToSize(Size, CGSizeZero)) {
-        Size = CGSizeMake(JobsWidth(10), JobsWidth(18.3));//缺省值
-        Jobs_setAssociatedRETAIN_NONATOMIC(_size, [NSValue valueWithCGSize:Size])
-    }
-    return Size;
+-(void)setJobsDemoHidden:(BOOL)value{
+    Jobs_setAssociatedRETAIN_NONATOMIC(_jobsDemoHidden, @(value))
 }
 
--(void)setSize:(CGSize)size{
-    Jobs_setAssociatedRETAIN_NONATOMIC(_size, [NSValue valueWithCGSize:size])
-}
-/// 结构体 CGPoint
-#pragma mark —— @property(nonatomic,assign)CGPoint lastPoint;
-JobsKey(_lastPoint)
-@dynamic lastPoint;
--(CGPoint)lastPoint{
-    CGPoint LastPoint = [Jobs_getAssociatedObject(_lastPoint) CGPointValue];
-    return LastPoint;
+JobsKey(_jobsDemoSize)
+-(CGSize)jobsDemoSize{
+    NSValue *stored = Jobs_getAssociatedObject(_jobsDemoSize);
+    return stored ? stored.CGSizeValue : CGSizeMake(JobsWidth(10), JobsWidth(18));
 }
 
--(void)setLastPoint:(CGPoint)lastPoint{
-    Jobs_setAssociatedRETAIN_NONATOMIC(_lastPoint, [NSValue valueWithCGPoint:lastPoint])
-}
-/// 一般的对象
-#pragma mark —— @property(nonatomic,strong)UIViewModel *viewModel;
-JobsKey(_viewModel)
-@dynamic viewModel;
--(UIViewModel *)viewModel{
-    UIViewModel *ViewModel = Jobs_getAssociatedObject(_viewModel);
-    if (!ViewModel) {
-        ViewModel = UIViewModel.new;
-        Jobs_setAssociatedRETAIN_NONATOMIC(_viewModel, ViewModel)
-    }
-    return ViewModel;
+-(void)setJobsDemoSize:(CGSize)value{
+    Jobs_setAssociatedRETAIN_NONATOMIC(_jobsDemoSize, [NSValue valueWithCGSize:value])
 }
 
--(void)setViewModel:(UIViewModel *)viewModel{
-    Jobs_setAssociatedRETAIN_NONATOMIC(_viewModel, viewModel)
-}
-#pragma mark —— @property(nonatomic,copy)jobsByVoidBlock voidBlock;/// 无入参，无返回值的回调
-JobsKey(_voidBlock)
-@dynamic voidBlock;
--(jobsByVoidBlock)voidBlock{
-    return Jobs_getAssociatedObject(_voidBlock);
+JobsKey(_jobsDemoPoint)
+-(CGPoint)jobsDemoPoint{
+    return [Jobs_getAssociatedObject(_jobsDemoPoint) CGPointValue];
 }
 
--(void)setVoidBlock:(jobsByVoidBlock)voidBlock{
-    Jobs_setAssociatedCOPY_NONATOMIC(_voidBlock, voidBlock)
+-(void)setJobsDemoPoint:(CGPoint)value{
+    Jobs_setAssociatedRETAIN_NONATOMIC(_jobsDemoPoint, [NSValue valueWithCGPoint:value])
+}
+
+JobsKey(_jobsDemoModel)
+-(UIViewModel *)jobsDemoModel{
+    UIViewModel *model = Jobs_getAssociatedObject(_jobsDemoModel);
+    if (!model) {
+        model = jobsMakeViewModel(^(UIViewModel *data) {
+            data.byText(@"标题".jobsTr());
+        });
+        Jobs_setAssociatedRETAIN_NONATOMIC(_jobsDemoModel, model)
+    };return model;
+}
+
+-(void)setJobsDemoModel:(UIViewModel *)model{
+    Jobs_setAssociatedRETAIN_NONATOMIC(_jobsDemoModel, model)
+}
+
+JobsKey(_jobsDemoAction)
+-(jobsByVoidBlock)jobsDemoAction{
+    return Jobs_getAssociatedObject(_jobsDemoAction);
+}
+
+-(void)setJobsDemoAction:(jobsByVoidBlock)action{
+    Jobs_setAssociatedCOPY_NONATOMIC(_jobsDemoAction, action)
 }</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>9DF745FD-2AE3-4EA4-B5B3-0E355CC9D446</string>
@@ -81,7 +74,7 @@ JobsKey(_voidBlock)
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>Demo</string>
+	<string>分类属性的独立 key、值类型装箱和对象、Block 存储</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@分类加【数据】属性</string>
 	<key>IDECodeSnippetUserSnippet</key>

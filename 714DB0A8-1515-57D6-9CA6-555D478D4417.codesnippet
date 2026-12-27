@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftNetworking</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>ClassImplementation</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import Foundation
+// import JobsNetworking  // 网络请求
+
+/// 调用方长期持有 agent。Response 按接口实际 JSON 结构定义。
+private var requestToken: JobsRequestToken?
+
+private func loadPage&lt;Response: Decodable&gt;(
+    using agent: JobsDefaultAgent,
+    as type: Response.Type,
+    completion: @escaping (Result&lt;Response, JobsError&gt;) -&gt; Void
+) {
+    requestToken?.cancel()
+    let request = JobsRequest(path: "&lt;#接口路径#&gt;",
+                              method: .get,
+                              headers: ["Accept": "application/json"],
+                              timeout: 6,
+                              cachePolicy: .networkOnly)
+    requestToken = agent.send(request,
+                              as: type,
+                              completion: completion)
+}
+
+private func cancelPageRequest() {
+    requestToken?.cancel()
+    requestToken = nil
+}
+
+/// 首次创建示例。替换为业务域名，保留 agent 供后续请求共用。
+private func makeAgent(baseURL: URL) -&gt; JobsDefaultAgent {
+    let config = JobsRequestConfig(baseURL: baseURL,
+                                   timeout: 6)
+    return JobsDefaultAgent(config: config)
+}
+</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>714DB0A8-1515-57D6-9CA6-555D478D4417</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>创建 JobsDefaultAgent，指定响应模型、超时与缓存策略，通过请求令牌取消。</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>Swift@JobsNetworking 业务请求</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

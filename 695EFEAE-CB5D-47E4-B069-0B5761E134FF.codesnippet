@@ -9,16 +9,32 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>JobsImageRotator *imageRotator =
-    [[JobsImageRotator alloc] initWithTargetView:imageView
-                                      direction:JobsImageRotationDirectionCounterclockwise
-                                       interval:JobsImageRotationDefaultInterval];
-[imageRotator start];
+	<string>/// 同名 .h
+#if __has_include(&lt;JobsImageRotation/JobsImageRotation.h&gt;)
+#import &lt;JobsImageRotation/JobsImageRotation.h&gt;
+#else
+#import "JobsImageRotation.h"
+#endif
 
-JobsClockIconView *clockIcon =
-    [[JobsClockIconView alloc] initWithDirection:JobsImageRotationDirectionClockwise
-                                        interval:JobsClockIconViewDefaultInterval];
-[clockIcon start];</string>
+/// 宿主以强属性持有 imageRotator 和 clockIcon。imageView 已在页面中。
+_imageRotator = [[JobsImageRotator alloc] initWithTargetView:imageView
+                                                 direction:JobsImageRotationDirectionCounterclockwise
+                                                  interval:JobsImageRotationDefaultInterval];
+_imageRotator.start();
+
+/// 时钟视图由宿主决定位置。
+_clockIcon = [[JobsClockIconView alloc] initWithDirection:JobsImageRotationDirectionClockwise
+                                                interval:JobsClockIconViewDefaultInterval];
+_clockIcon.addOn(self.view)
+    .byAdd(^(MASConstraintMaker *make) {
+        make.center.mas_equalTo(CGPointZero);
+        make.size.mas_equalTo(CGSizeMake(JobsWidth(44), JobsWidth(44)));
+    });
+_clockIcon.start();
+
+/// 离开和返回页面时分别调用 pause() / resume()，销毁前 jobsStop()。
+/// _imageRotator.stopAndReset(YES);
+/// _clockIcon.jobsStop();</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>695EFEAE-CB5D-47E4-B069-0B5761E134FF</string>
 	<key>IDECodeSnippetLanguage</key>

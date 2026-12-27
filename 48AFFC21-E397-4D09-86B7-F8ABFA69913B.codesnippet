@@ -8,37 +8,45 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>/// startImmediately 会在启动后同步当前应用活跃态
-NSString *identifier = @&quot;page.timer&quot;;
-NSString *scopeIdentifier = @&quot;page.scope&quot;;
+	<string>/// 同名 .h
+#if __has_include(&lt;JobsOCTimerMgr/JobsOCTimerMgr.h&gt;)
+#import &lt;JobsOCTimerMgr/JobsOCTimerMgr.h&gt;
+#else
+#import "JobsOCTimerMgr.h"
+#endif
 
-JobsTimerMgr.shared
-.byUpsertScopedTimer(identifier,
-                     scopeIdentifier,
-                     JobsTimerTypeNSTimer,
-                     JobsTimerBackgroundPolicyPauseAndResume,
-                     YES,
-                     ^(JobsTimer * _Nullable timer) {
+/// 页面持有唯一 scope；复用单元格的标识包含稳定业务 ID。
+NSString *scope = @"&lt;#页面实例 ID#&gt;";
+NSString *identifier = [scope stringByAppendingString:@".&lt;#业务 ID#&gt;"];
+JobsTimerMgr *manager = JobsTimerMgr.shared();
+manager.byUpsertScopedTimer(identifier,
+                            scope,
+                            JobsTimerTypeNSTimer,
+                            JobsTimerBackgroundPolicyPauseAndResume,
+                            NO,
+                            ^(JobsTimer *timer) {
     timer.byTimerStyle(TimerStyle_anticlockwise)
-    .byTimeInterval(1)
-    .byStartTime(10)
-    .byQueue(dispatch_get_main_queue());
+        .byTimeInterval(1)
+        .byStartTime(10)
+        .byQueue(dispatch_get_main_queue());
 }, nil)
-.byOnTick(identifier, ^(CGFloat time) {
-    JobsLog(@&quot;timer = %f&quot;, time);
-})
-.byOnFinishVoid(identifier, ^{
-    JobsLog(@&quot;timer finished&quot;);
-});
+    .byOnTick(identifier, ^(CGFloat time) {
+        JobsLog(@"剩余 %.0f 秒", time);
+    })
+    .byOnFinishVoid(identifier, ^{
+        JobsLog(@"倒计时结束");
+    })
+    .byStart(identifier);
 
-JobsTimer *expectedTimer = [JobsTimerMgr.shared timerForIdentifier:identifier];
-/// Cell / Model 解绑：同时校验 ID 和实例
-[JobsTimerMgr.shared stopAndRemove:identifier
-                    expectedTimer:expectedTimer];
-/// 页面生命周期
-[JobsTimerMgr.shared pauseScope:scopeIdentifier];
-[JobsTimerMgr.shared resumeScope:scopeIdentifier];
-[JobsTimerMgr.shared stopAndRemoveScope:scopeIdentifier];</string>
+/// 绑定时保存实例。复用时先校验 ID 和旧实例，再移除，避免误停新任务。
+JobsTimer *expectedTimer = manager.timerForIdentifier(identifier);
+/// if (expectedTimer) {
+///     manager.byStopAndRemoveExpectedTimer(identifier, expectedTimer);
+/// }
+/// 页面消失、恢复和销毁时分别调用。
+/// manager.pauseScope(scope);
+/// manager.resumeScope(scope);
+/// manager.stopAndRemoveScope(scope);</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>48AFFC21-E397-4D09-86B7-F8ABFA69913B</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -46,7 +54,7 @@ JobsTimer *expectedTimer = [JobsTimerMgr.shared timerForIdentifier:identifier];
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>JobsTimerMgr 的实例安全取消、Scope 生命周期与应用活跃态策略</string>
+	<string>JobsTimerMgr 的作用域、精准取消与后台策略</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@JobsTimerMgr</string>
 	<key>IDECodeSnippetUserSnippet</key>

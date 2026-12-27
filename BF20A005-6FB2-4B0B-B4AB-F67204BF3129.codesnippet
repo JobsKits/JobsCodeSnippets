@@ -10,21 +10,28 @@
     <key>IDECodeSnippetVersion</key>
     <integer>2</integer>
     <key>IDECodeSnippetContents</key>
-    <string>/// JobsOCRefresher：挂载 Header、切换状态并原位热替换动画
+    <string>/// 同名 .h
+#if __has_include(&lt;JobsOCRefresher/JobsOCRefresher.h&gt;)
+#import &lt;JobsOCRefresher/JobsOCRefresher.h&gt;
+#else
+#import "JobsOCRefresher.h"
+#endif
+
+/// JobsOCRefresher：挂载 Header、切换状态并原位热替换动画
 JobsOCRefreshConfig *config = JobsOCRefreshConfig.defaultHeaderConfig();
-config.showsText = NO;
-config.animator = [[JobsTodayNewsRefreshView alloc]
-                   initWithConfig:JobsTodayNewsRefreshConfig.config()];
+config.byShowsText(NO)
+    .byAnimator([[JobsTodayNewsRefreshView alloc] initWithConfig:JobsTodayNewsRefreshConfig.config()]);
 @jobs_weakify(self)
 [self.scrollView jobs_byRefreshHeaderWithConfig:config action:^{
     @jobs_strongify(self)
+    /// 在请求回调中结束刷新。
     [self.scrollView jobs_switchRefreshAt:JobsOCRefreshPositionHeader
                                   toState:JobsOCRefreshStateIdle];
 }];
+/// 切换动画时调用，不必重复挂载。
 [self.scrollView jobs_replaceRefreshAnimator:
     [[JobsDouyinRefreshView alloc] initWithConfig:JobsDouyinRefreshConfig.config()]
-                                      atPosition:JobsOCRefreshPositionHeader];
-</string>
+                                      atPosition:JobsOCRefreshPositionHeader];</string>
     <key>IDECodeSnippetCompletionPrefix</key>
     <string>JobsOCRefresher</string>
     <key>IDECodeSnippetLanguage</key>
@@ -34,6 +41,6 @@ config.animator = [[JobsTodayNewsRefreshView alloc]
     <key>IDECodeSnippetUserSnippet</key>
     <true/>
     <key>IDECodeSnippetSummary</key>
-    <string>JobsOCRefresher 状态机、Header 挂载与 JobsFuseAnimation 热替换</string>
+    <string>JobsOCRefresher 下拉刷新、结束刷新与替换动画</string>
 </dict>
 </plist>

@@ -10,56 +10,67 @@
     <key>IDECodeSnippetVersion</key>
     <integer>2</integer>
     <key>IDECodeSnippetContents</key>
-    <string>/// Jobs OC DSL 快速 UI 全配置：按行删减
+    <string>/// 控制器遵循 UITextFieldDelegate，以下初始化代码在页面加载时执行一次。
+/// Prop_strong()UILabel *titleLab;
+/// Prop_strong()UIButton *submitBtn;
+/// Prop_strong()UITextField *nameTextField;
+/// Prop_strong()UIImageView *avatarImgView;
 /// UIView API 语义：同一个 Selector 不承担不同副作用
 /// view.byRemove(); // UIView+DSL：移出父视图
 /// view.byClearConstraints(); // UIView+MasonryDSL：清空 Masonry 约束
-/// view.byAccessibilityIdentifier(@&quot;scene&quot;).byAccessibilityElement(YES).byAccessibilityValue(@&quot;模型状态&quot;);
+/// view.byAccessibilityIdentifier(@"scene")
+///     .byAccessibilityElement(YES)
+///     .byAccessibilityValue(@"模型状态");
+@jobs_weakify(self)
 _titleLab = jobsMakeLabel(^(__kindof UILabel * _Nullable label) {
     label
-        .byText(@&quot;标题&quot;) // 设置文本
-        .byFont(UIFontWeightBoldSize(16)) // 设置字体
-        .byTextCor(UIColor.labelColor) // 设置文字颜色
-        .byTextAlignment(NSTextAlignmentCenter) // 设置对齐方式
-        .byNumberOfLines(1) // 设置行数
-        .byLineBreakMode(NSLineBreakByTruncatingTail) // 设置截断方式
+        .byText(@"标题".jobsTr())
+        .byFont(UIFontWeightBoldSize(16))
+        .byTextCor(JobsLabelColor)
+        .byTextAlignment(NSTextAlignmentCenter)
+        .byNumberOfLines(1)
+        .byLineBreakMode(NSLineBreakByTruncatingTail)
         .byAdjustsFontForContentSizeCategory(YES) // 跟随系统字体
         .byAdjustsFontSizeToFitWidth(YES) // 宽度不足时缩放
         .byMinimumScaleFactor(0.75f) // 最小缩放比例
-        .byBgColor(UIColor.clearColor) // 设置背景色
-        .byCornerRadius(JobsWidth(8)) // 设置圆角
+        .byBgColor(UIColor.clearColor)
+        .byCornerRadius(JobsWidth(8))
         .byClipsToBounds(YES) // 裁剪圆角
-        .addOn(self.contentView) // 加入父视图
-        .byAdd(^(MASConstraintMaker *make) { // 部署约束
-            make.edges.equalTo(self.contentView).insets(UIEdgeInsetsMake(8, 12, 8, 12));
+        .addOn(self.view)
+        .byAdd(^(MASConstraintMaker *make) {
+            @jobs_strongify(self)
+            make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(JobsWidth(16));
+            make.left.right.equalTo(self.view).inset(JobsWidth(16));
+            make.height.mas_equalTo(JobsWidth(32));
         });
 });
 
 _submitBtn = jobsMakeButton(^(__kindof UIButton * _Nullable button) {
     button
-        .jobsResetBtnTitle(@&quot;确认&quot;) // 兼容新旧管线：设置标题
-        .jobsResetBtnTitleCor(UIColor.whiteColor) // 兼容新旧管线：设置标题颜色
-        .jobsResetBtnTitleFont(UIFontWeightBoldSize(16)) // 兼容新旧管线：设置标题字体
-        .jobsResetBtnImage(JobsIMG(@&quot;icon_submit&quot;)) // 兼容新旧管线：设置图片
-        .jobsResetBtnBgCor(UIColor.systemBlueColor) // 兼容新旧管线：设置背景色
-        .jobsResetBtnCornerRadiusValue(JobsWidth(10)) // 兼容新旧管线：设置圆角
-        .byTintColor(UIColor.whiteColor) // 设置 tint 色
-        .byClipsToBounds(YES) // 裁剪圆角
+        .jobsResetBtnTitle(@"确认".jobsTr())
+        .jobsResetBtnTitleCor(UIColor.whiteColor)
+        .jobsResetBtnTitleFont(UIFontWeightBoldSize(16))
+        .jobsResetBtnImage(@"按钮未选中".img)
+        .jobsResetBtnBgCor(@"#164B92".cor)
+        .jobsResetBtnCornerRadiusValue(JobsWidth(10))
         /// 按钮事件推荐使用 Block 点语法；byAddTarget 仅作 Target-Action 兼容入口保留
         .onClickBy(^(UIButton *sender) { // 绑定点按事件
-            sender.bySelected(!sender.selected);
+            sender.byToggleSelected();
         })
         .onClickAppendBy(^(UIButton *sender) { // 追加点按事件
-            JobsLog(@&quot;追加的点按事件&quot;);
+            JobsLog(@"追加的点按事件");
         })
         .onLongPressGestureBy(^(UIButton *sender) { // 绑定长按事件
-            JobsLog(@&quot;普通的长按事件&quot;);
+            JobsLog(@"普通的长按事件");
         })
         .onLongPressGestureAppendBy(^(UIButton *sender) { // 追加长按事件
-            JobsLog(@&quot;追加的长按事件&quot;);
+            JobsLog(@"追加的长按事件");
         })
-        .addOn(self.view) // 加入父视图
-        .byAdd(^(MASConstraintMaker *make) { // 部署约束
+        .byTintColor(JobsWhiteColor)
+        .byClipsToBounds(YES)
+        .addOn(self.view)
+        .byAdd(^(MASConstraintMaker *make) {
+            @jobs_strongify(self)
             make.left.right.equalTo(self.view).inset(JobsWidth(16));
             make.height.mas_equalTo(JobsWidth(48));
             make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-JobsWidth(16));
@@ -68,19 +79,20 @@ _submitBtn = jobsMakeButton(^(__kindof UIButton * _Nullable button) {
 
 _nameTextField = jobsMakeTextField(^(__kindof UITextField * _Nullable textField) {
     textField
-        .byText(@&quot;&quot;) // 设置文本
-        .byFont(UIFontSystemFontOfSize(15)) // 设置字体
-        .byTextCor(UIColor.labelColor) // 设置文字颜色
-        .byTextAlignment(NSTextAlignmentLeft) // 设置对齐方式
-        .byPlaceholder(@&quot;请输入名称&quot;) // 设置占位文字
-        .byPlaceholderColor(UIColor.secondaryLabelColor) // 设置占位颜色
-        .byKeyboardType(UIKeyboardTypeDefault) // 设置键盘类型
-        .byClearButtonMode(UITextFieldViewModeWhileEditing) // 设置清除按钮
-        .byDelegate(self) // 设置代理
-        .byBgColor(UIColor.secondarySystemBackgroundColor) // 设置背景色
-        .byCornerRadius(JobsWidth(8)) // 设置圆角
-        .addOn(self.view) // 加入父视图
-        .byAdd(^(MASConstraintMaker *make) { // 部署约束
+        .byText(@"")
+        .byFont(UIFontSystemFontOfSize(15))
+        .byTextCor(JobsLabelColor)
+        .byTextAlignment(NSTextAlignmentLeft)
+        .byPlaceholder(@"请输入名称".jobsTr())
+        .byPlaceholderColor(JobsSecondaryLabelColor)
+        .byKeyboardType(UIKeyboardTypeDefault)
+        .byClearButtonMode(UITextFieldViewModeWhileEditing)
+        .byDelegate(self)
+        .byBgColor(UIColor.secondarySystemBackgroundColor)
+        .byCornerRadius(JobsWidth(8))
+        .addOn(self.view)
+        .byAdd(^(MASConstraintMaker *make) {
+            @jobs_strongify(self)
             make.top.equalTo(self.titleLab.mas_bottom).offset(JobsWidth(12));
             make.left.right.equalTo(self.view).inset(JobsWidth(16));
             make.height.mas_equalTo(JobsWidth(44));
@@ -89,21 +101,21 @@ _nameTextField = jobsMakeTextField(^(__kindof UITextField * _Nullable textField)
 
 _avatarImgView = jobsMakeImageView(^(__kindof UIImageView * _Nullable imageView) {
     imageView
-        .byImage(JobsIMG(@&quot;avatar_placeholder&quot;)) // 设置图片
-        .byHighlightedImage(JobsIMG(@&quot;avatar_selected&quot;)) // 设置高亮图片
-        .byContentMode(UIViewContentModeScaleAspectFill) // 设置填充模式
+        .byImage(@"默认头像".img)
+        .byHighlightedImage(@"首页_头像".img)
+        .byContentMode(UIViewContentModeScaleAspectFill)
         .byUserInteractionEnabled(YES) // 开启交互
-        .byBgColor(UIColor.tertiarySystemBackgroundColor) // 设置背景色
-        .byCornerRadius(JobsWidth(32)) // 设置圆角
+        .byBgColor(UIColor.tertiarySystemBackgroundColor)
+        .byCornerRadius(JobsWidth(32))
         .byClipsToBounds(YES) // 裁剪圆角
-        .addOn(self.view) // 加入父视图
-        .byAdd(^(MASConstraintMaker *make) { // 部署约束
+        .addOn(self.view)
+        .byAdd(^(MASConstraintMaker *make) {
+            @jobs_strongify(self)
             make.top.equalTo(self.nameTextField.mas_bottom).offset(JobsWidth(12));
             make.left.equalTo(self.view).offset(JobsWidth(16));
             make.size.mas_equalTo(CGSizeMake(JobsWidth(64), JobsWidth(64)));
         });
-});
-</string>
+});</string>
     <key>IDECodeSnippetCompletionPrefix</key>
     <string>JobsOCDSLUI</string>
     <key>IDECodeSnippetLanguage</key>
@@ -113,6 +125,6 @@ _avatarImgView = jobsMakeImageView(^(__kindof UIImageView * _Nullable imageView)
     <key>IDECodeSnippetUserSnippet</key>
     <true/>
     <key>IDECodeSnippetSummary</key>
-    <string>Jobs OC DSL UI 快速配置模板：UILabel / UIButton / UITextField</string>
+    <string>Jobs OC DSL 配置 UILabel、UIButton、UITextField 和 UIImageView</string>
 </dict>
 </plist>

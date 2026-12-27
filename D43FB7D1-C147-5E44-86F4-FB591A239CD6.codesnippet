@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftTheme</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>ClassImplementation</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import JobsByUIKit           // UIKit 控件与布局
+// import JobsSwiftBaseDefines  // 基础常量、样式与主线程调度
+
+/// 宿主启动时已配置主题资源。页面只绑定语义颜色，切换入口放在聚合页。
+private lazy var themeTitleLabel = UILabel.jobsMake { _ in }
+    .byText("标题")
+    .byThemeBackground(.backgroundPrimary)
+    .byThemeTextColor(.textPrimary)
+
+private func selectTheme(_ mode: JobsThemeMode) {
+    let center = JobsThemeCenter.shared
+    center.setMode(mode) // .light、.dark、.system 或 .custom(...)
+    print("用户选择 \(center.currentMode)，当前生效 \(center.currentStyle.rawValue)")
+}
+</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>D43FB7D1-C147-5E44-86F4-FB591A239CD6</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>绑定页面语义色，区分用户选择与实际显示模式。</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>Swift@主题与语义色</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

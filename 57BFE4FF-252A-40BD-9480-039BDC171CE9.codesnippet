@@ -8,122 +8,62 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>#pragma mark —— @synthesize UITableViewCellProtocol
-/// 在其子类，可以不写这一句
-UITableViewCellProtocol_synthesize
-#pragma mark —— @synthesize UIViewModelProtocol
-UIViewModelProtocol_synthesize
-#pragma mark —— BaseCellProtocol
-/// UITableViewCell
-+(JobsReturnTableViewCellByTableViewBlock _Nonnull)cellStyleDefaultWithTableView{
-    return ^(UITableView * _Nonnull tableView) {
-        MSCommentTBVCell *cell = JobsRegisterDequeueTableViewDefaultCell(MSCommentTBVCell);
-        /**
-         ❤️如果单独的对每一个row对应的UITableViewCell的边距有缩进则使用下列方法❤️
-         如果这个TableViewCell是JobsBaseTableViewCell则不需要复写-(void)setFrame:(CGRect)frame；否则是需要：
-         
-         UILocationProtocol
-         直接影响:
-         cell.offsetXForEach = JobsWidth(8);
-         cell.offsetYForEach = JobsWidth(6);
-         
-         // 在具体的子类去实现,分类调用异常
-         #pragma mark —— 复写父类方法
-         -(void)setFrame:(CGRect)frame{
-         JobsLog(@&quot;self.offsetXForEach = %f&quot;,self.offsetXForEach);
-         JobsLog(@&quot;self.offsetYForEach = %f&quot;,self.offsetYForEach);
-         frame.origin.x += self.offsetXForEach;
-         frame.origin.y += self.offsetYForEach;
-         frame.size.height -= self.offsetYForEach * 2;
-         frame.size.width -= self.offsetXForEach * 2;
-         [super setFrame:frame];
-         }
-         
-         ❤️ 如果对每一section的cell进行缩进，则在外层协议：❤️
-         - (void)tableView:(UITableView *)tableView
-         willDisplayCell:(UITableViewCell *)cell
-         forRowAtIndexPath:(NSIndexPath *)indexPath{
-         
-         [cell cutFirstAndLastTableViewCellWithBackgroundCor:HEXCOLOR(0xFFFFFF)
-                                               bottomLineCor:HEXCOLOR(0xFFFFFF)
-                                              cellOutLineCor:HEXCOLOR(0xEEE2C8)
-                                            cornerRadiusSize:CGSizeMake(JobsWidth(8), JobsWidth(8))
-                                                 borderWidth:JobsWidth(10) dx:JobsWidth(0) dy:JobsWidth(0)];
-         }
-         */
-        cell.offsetXForEach = JobsWidth(7);
-        cell.offsetYForEach = JobsWidth(3);
-        cell.cornerCutToCircleWithCornerRadius(JobsWidth(8));
-        cell.settingForTableViewCell();
-        
-        [UITableViewCell tableView:tableView
-       makeSectionFirstAndLastCell:cell
-                       atIndexPath:indexPath
-                         cellBgCor:UIColor.whiteColor
-                     bottomLineCor:UIColor.whiteColor
-                    cellOutLineCor:HEXCOLOR(0xEEE2C8)
-                       roundCorner:JobsWidth(8)
-                       borderWidth:JobsWidth(1)
-                                dx:JobsWidth(0)
-                                dy:0];
-        return cell;
+	<string>/// 将类声明放入同名 .h，以下实现放入 .m。
+@interface DemoRowCell : UITableViewCell
+
+Prop_strong()UILabel *titleLab;
+-(JobsRetTableViewCellByIDBlock _Nonnull)jobsRichElementsTableViewCellBy;
++(JobsRetCGFloatByIDBlock _Nonnull)cellHeightByModel;
+
+@end
+
+@implementation DemoRowCell
+
+-(JobsRetTableViewCellByIDBlock _Nonnull)jobsRichElementsTableViewCellBy{
+    @jobs_weakify(self)
+    return ^__kindof UITableViewCell *(id data) {
+        @jobs_strongify(self)
+        if (!self) {
+            return nil;
+        }
+        UIViewModel *model = [data isKindOfClass:UIViewModel.class] ? data : nil;
+        self.titleLab.byText(model.text ?: @"");
+        self.contentView.byBgColor(JobsSystemBackgroundColor)
+            .byCornerRadius(JobsWidth(8))
+            .byClipsToBounds(YES);
+        return self;
     };
 }
 
--(void)layoutSubviews{
-    [super layoutSubviews];
-
-    self.textLabelFrameOffsetX = JobsWidth(0);// 等价于用这个 self.textLabel.resetByOffsetOriginX(JobsWidth(0));
-    self.textLabelFrameOffsetY = JobsWidth(0);// 等价于用这个 self.textLabel.resetByOffsetOriginY(JobsWidth(0));
-    self.textLabelFrameOffsetWidth = JobsWidth(0);// 等价于用这个 self.textLabel.resetByOffsetWidth(JobsWidth(0));
-    self.textLabelFrameOffsetHeight = JobsWidth(0);// 等价于用这个 self.textLabel.resetByOffsetHeight(JobsWidth(0));
-    
-    self.detailTextLabelOffsetX = JobsWidth(0);// 等价于用这个 self.detailTextLabel.resetByOffsetOriginX(JobsWidth(0));
-    self.detailTextLabelOffsetY = JobsWidth(0);// 等价于用这个 self.detailTextLabel.resetByOffsetOriginY(JobsWidth(0));
-    self.detailTextLabelOffsetWidth = JobsWidth(0);// 等价于用这个 self.detailTextLabel.resetByOffsetWidth(JobsWidth(0));
-    self.detailTextLabelOffsetHeight = JobsWidth(0);// 等价于用这个 self.detailTextLabel.resetByOffsetHeight(JobsWidth(0));
-    
-    self.imageViewFrameOffsetX = JobsWidth(0);// 等价于用这个 self.imageView.resetByOffsetOriginX(JobsWidth(0));
-    self.imageViewFrameOffsetY = JobsWidth(0);// 等价于用这个 self.imageView.resetByOffsetOriginY(JobsWidth(0));
-    self.imageViewFrameOffsetWidth = JobsWidth(0);// 等价于用这个 self.imageView.resetByOffsetWidth(JobsWidth(0));
-    self.imageViewFrameOffsetHeight = JobsWidth(0);// 等价于用这个 self.imageView.resetByOffsetHeight(JobsWidth(0));
-    
-    JobsLock(self.size = [MSHomePopupView viewSizeWithModel:nil];)
-    /// 内部指定圆切角
-    [self layoutSubviewsCutCnrByRoundingCorners:UIRectCornerTopLeft | UIRectCornerTopRight
-                                    cornerRadii:CGSizeMake(JobsWidth(8), JobsWidth(8))];
+-(void)prepareForReuse{
+    [super prepareForReuse];
+    self.titleLab.byText(nil);
 }
-#pragma mark —— 具体由子类进行复写【数据定UI】【如果所传参数为基本数据类型，那么包装成对象NSNumber进行转化承接】
--(jobsByIDBlock _Nonnull)jobsRichElementsCellBy;
--(jobsByIDBlock _Nonnull)jobsRichElementsCellByModel;
 
--(JobsReturnTableViewCellByIDBlock _Nonnull)jobsRichElementsTableViewCellBy; 
--(JobsReturnTableViewCellByIDBlock _Nonnull)jobsRichElementsCollectionViewCellBy;
-#pragma mark —— 具体由子类进行复写【数据定高】【如果所传参数为基本数据类型，那么包装成对象NSNumber进行转化承接】
-+(JobsReturnCGFloatByIDBlock _Nonnull)cellHeightByModel;
--(JobsReturnCGFloatByIDBlock _Nonnull)cellHeightByModel;
-#pragma mark —— 具体由子类进行复写【数据尺寸】【如果所传参数为基本数据类型，那么包装成对象NSNumber进行转化承接】
-+(JobsReturnCGSizeByIDBlock _Nonnull)cellSizeByModel;
--(JobsReturnCGSizeByIDBlock _Nonnull)cellSizeByModel;
-/// 设置Cell的背景图片
--(void)setCellBgImage:(UIImage *)bgImage;
-/// 获取绑定的数据源
--(UIViewModel *)getViewModel{
-    return _viewModel;
+-(UILabel *)titleLab{
+    if (!_titleLab) {
+        _titleLab = jobsMakeLabel(^(UILabel *label) {
+            label.byFont(UIFontWeightSemiboldSize(15))
+                .byTextCor(JobsLabelColor)
+                .byNumberOfLines(1)
+                .byLineBreakMode(NSLineBreakByTruncatingTail)
+                .addOn(self.contentView)
+                .byAdd(^(MASConstraintMaker *make) {
+                    make.left.mas_equalTo(JobsWidth(12));
+                    make.right.mas_equalTo(-JobsWidth(12));
+                    make.centerY.mas_equalTo(0);
+                });
+        });
+    };return _titleLab;
 }
-#pragma mark —— 子类重写父类方法
-/**
- 1、-(void)setFrame:(CGRect)frame 此方法仅限于具体的 UITableViewCell子类使用
- 2、如果在 BaseTableViewCell 实现此方法，那么一单相关子类集成 BaseTableViewCell 则会对-(void)setFrame:(CGRect)frame进行反复调用，因为[super setFrame:frame];
- 3、禁止分类去调用，否则引起异常
- */
--(void)setFrame:(CGRect)frame{
-    self.offsetXForEach = JobsWidth(7);
-    self.offsetYForEach = JobsWidth(3);
-    [self jobsResetTableViewCellFrame:frame
-                          cellOffsetX:self.offsetXForEach
-                          cellOffsetY:self.offsetYForEach];
-}</string>
+
++(JobsRetCGFloatByIDBlock _Nonnull)cellHeightByModel{
+    return ^CGFloat(id model) {
+        return JobsWidth(52);
+    };
+}
+
+@end</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>57BFE4FF-252A-40BD-9480-039BDC171CE9</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -131,7 +71,7 @@ UIViewModelProtocol_synthesize
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>基于BaseCellProtocol的TBVCell创建</string>
+	<string>DemoRowCell 的复用重置、模型绑定和行高计算</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@UITableViewCell</string>
 	<key>IDECodeSnippetUserSnippet</key>

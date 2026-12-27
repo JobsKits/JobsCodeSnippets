@@ -8,10 +8,10 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>if (@available(iOS 13.1, *)) {
-    
+	<string>if (@available(iOS &lt;#17.0#&gt;, *)) {
+    /// 使用新系统提供的能力
 } else {
-   
+    /// 保留低版本实现
 }</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>258D33DE-0B13-4F14-8762-A5CED1FFFF42</string>

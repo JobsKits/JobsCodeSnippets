@@ -15,7 +15,8 @@
 #import "JobsOCSearcher.h"
 #endif
 
-/// 在宿主属性中持有 searchView 和 resultsView；回调内使用弱引用避免循环。
+/// 在宿主属性中持有 searchView 和 resultsView。
+@jobs_weakify(self)
 JobsOCSearcherConfig *config = JobsOCSearcherConfig.defaultConfig()
     .byPlaceholder(@"请输入搜索内容".jobsTr())
     .byShowsCancelButton(YES)
@@ -24,7 +25,7 @@ JobsOCSearcherConfig *config = JobsOCSearcherConfig.defaultConfig()
     .byRecommendTitle(@"搜索推荐".jobsTr())
     .byHistoryTitle(@"搜索历史".jobsTr())
     .byHistoryStorageKey(@"&lt;#Feature.SearchHistory#&gt;")
-    .byHistoryScope(&lt;#accountID or nil#&gt;)
+    .byHistoryScope(&lt;#账号 ID 或 nil#&gt;)
     .byPersistsHistory(YES)
     .byMaxHistoryCount(20)
     .byDismissKeyboardWhenCancel(YES)
@@ -34,41 +35,48 @@ JobsOCSearcherConfig *config = JobsOCSearcherConfig.defaultConfig()
     .byEmptyResultsMessage(@"试试其他关键词，或清空后查看搜索历史。".jobsTr())
     .byClearQueryButtonTitle(@"清空关键词".jobsTr())
     .bySearchTextDidChangeBlock(^(NSString *query) {
-        &lt;#filter data, update resultsView, then searchView.byResultCount(itemCount)#&gt;;
+        @jobs_strongify(self)
+        if (!self) {
+            return;
+        }
+        &lt;#按 query 过滤数据并更新 resultsView#&gt;
+        JobsOCSearcherView *search = self-&gt;_searchView;
+        if (search) {
+            search.byResultCount(&lt;#匹配条数#&gt;);
+        }
     })
     .bySearchConfirmBlock(^(NSString *query) {
-        &lt;#optional explicit submit action; history already recorded#&gt;;
+        &lt;#提交搜索，历史已由组件记录#&gt;;
     })
     .byItemSelectedBlock(^(NSString *text) {
-        &lt;#optional recommendation/history selection; no automatic save#&gt;;
+        &lt;#点选推荐或历史，按需显式保存#&gt;;
     })
     .byHistoryChangedBlock(^(NSArray *history) {
-        &lt;#optional history observer#&gt;;
+        &lt;#历史变化#&gt;;
     })
     .byHistoryDeleteBlock(^(NSString *text) {
-        &lt;#optional deletion observer#&gt;;
+        &lt;#删除一项#&gt;;
     })
     .byClearHistoryBlock(^{
-        &lt;#optional clear observer#&gt;;
+        &lt;#清空历史#&gt;;
     })
     .byCancelBlock(^{
-        &lt;#host cancels exclusive search and restores original state#&gt;;
+        &lt;#恢复宿主界面#&gt;;
     });
 _searchView = [JobsOCSearcherView.alloc initWithConfig:config]
-    .byRecommendSearches(&lt;#optional recommended terms#&gt;)
+    .byRecommendSearches(&lt;#推荐关键词数组#&gt;)
     .byResultContentView(self.resultsView)
     .addOn(self.view)
     .byAdd(^(MASConstraintMaker *make) {
-        make.edges.equalTo(self.view);
+        make.edges.mas_equalTo(UIEdgeInsetsZero);
     });
 /// 在结果 Cell 中，将原富文本和过滤时的比较选项交给高亮方法。
-/// label.attributedText = [JobsOCSearcherView highlightedResultText:resultText
+/// label.byAttributedText([JobsOCSearcherView highlightedResultText:resultText
 ///                                                             query:self.searchView.normalizedQuery
 ///                                                           options:NSCaseInsensitiveSearch
-///                                                            locale:NSLocale.currentLocale];
+///                                                            locale:NSLocale.currentLocale]);
 /// 结果点击时：self.searchView.saveHistoryByText(self.searchView.normalizedQuery);
-/// 全局语言／主题刷新时：self.searchView.reloadWithConfig(localizedConfig);
-</string>
+/// 全局语言／主题刷新时：self.searchView.reloadWithConfig(localizedConfig);</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>B695AF37-E2F7-4A46-95A1-42D84C3529CA</string>
 	<key>IDECodeSnippetLanguage</key>

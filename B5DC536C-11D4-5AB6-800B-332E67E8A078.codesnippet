@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftRefresh</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>ClassImplementation</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import JobsSwiftRefresher  // 列表刷新
+
+/// 在列表创建后安装一次。异步请求须在完成或失败时复位对应方向。
+private func bindRefresh(to list: UIScrollView) {
+    list.setHeaderLottie(.inherit)
+        .setFooterLottie(.disabled)
+        .setLeftLottie(.inherit)
+        .setRightLottie(.inherit)
+        .enableRefreshHaptics(true)
+        .byRefreshHeader(component: JobsDefaultHeader(),
+                         container: self,
+                         trigger: 66) { [weak list] in
+            list?.switchRefreshHeader(to: .normal)
+                .switchRefreshFooter(to: .normal)
+        }
+        .byRefreshFooter(component: JobsDefaultFooter(),
+                         container: self,
+                         trigger: 66) { [weak list] in
+            list?.switchRefreshFooter(to: .noMoreData) // 还有下一页时传 .normal。
+        }
+        .bySideRefresh(with: JobsDefaultLeftRefresher(),
+                       container: self,
+                       at: .left,
+                       trigger: 70) { [weak list] in
+            list?.switchSideRefresh(.left,
+                                    to: .normal)
+        }
+        .bySideRefresh(with: JobsDefaultRightRefresher(),
+                       container: self,
+                       at: .right,
+                       trigger: 70) { [weak list] in
+            list?.switchSideRefresh(.right,
+                                    to: .normal)
+        }
+}
+</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>B5DC536C-11D4-5AB6-800B-332E67E8A078</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>列表头尾与左右侧的独立触发、回弹和无更多数据状态。</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>Swift@四向刷新</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

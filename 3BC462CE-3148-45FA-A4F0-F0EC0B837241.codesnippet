@@ -8,31 +8,31 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>#import &lt;PDFKit/PDFKit.h&gt; /// 处理 PDF
+	<string>/// 同名 .h 中 #import &lt;PDFKit/PDFKit.h&gt;
 
 @synthesize pdfView = _pdfView;
 -(__kindof PDFView *)pdfView{
     if(!_pdfView){
         @jobs_weakify(self)
+        NSURL *fileURL = [NSBundle.mainBundle URLForResource:@"&lt;#资源名#&gt;" withExtension:@"pdf"];
         _pdfView = jobsMakePDFView(^(__kindof PDFView * _Nullable view) {
             @jobs_strongify(self)
             view
                 .byAutoScales(YES) // 自动缩放 PDF
-                .byDocument(PDFDocument.byURL([NSBundle.mainBundle URLForResource:@"Terms of Use" withExtension:@"pdf"])) // 设置 PDF 文档
-                .byDisplayMode(kPDFDisplaySinglePageContinuous) // 设置显示模式
-                .byDisplayDirection(kPDFDisplayDirectionVertical) // 设置滚动方向
-                .byBackgroundColor(UIColor.clearColor) // 设置背景色
-                .addOn(self) // 加入父视图
-                .byAdd(^(MASConstraintMaker *make) { // 部署约束
+                .byDocument(fileURL ? PDFDocument.byURL(fileURL) : nil)
+                .byDisplayMode(kPDFDisplaySinglePageContinuous)
+                .byDisplayDirection(kPDFDisplayDirectionVertical)
+                .byBackgroundColor(UIColor.clearColor)
+                .addOn(self)
+                .byAdd(^(MASConstraintMaker *make) {
+                    @jobs_strongify(self)
                     make.centerX.equalTo(self);
                     make.top.equalTo(self.label.mas_bottom).offset(JobsWidth(10));
                     make.size.mas_equalTo(CGSizeMake(JobsWidth(290), JobsWidth(300)));
                 });
         });
-    }
-    return _pdfView;
-}
-</string>
+    };return _pdfView;
+}</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>3BC462CE-3148-45FA-A4F0-F0EC0B837241</string>
 	<key>IDECodeSnippetLanguage</key>

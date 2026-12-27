@@ -10,21 +10,24 @@
 	<key>IDECodeSnippetContents</key>
 	<string>/// 示例代码：使用 UIView+Gesture DSL 设置长按手势和点击手势
 {
-    _collectionView
-        .byNumberOfTouchesRequired(1)
-        .byNumberOfTapsRequired(1)
-        .byMinimumPressDuration(0.1)
-        .byAllowableMovement(1)
-        .byUserInteractionEnabled(YES) // 开启交互
-        .addLongPressGR(^(__kindof UILongPressGestureRecognizer * _Nullable gesture) {
-            JobsLog(@&quot;长按手势被触发&quot;);
-        })
-        .addTapGR(^(__kindof UITapGestureRecognizer * _Nullable gesture) {
-            JobsLog(@&quot;单击手势被触发&quot;);
-        });
-}
-
-</string>
+    UICollectionView *list = self.collectionView;
+    if (list) {
+        list
+            .byNumberOfTouchesRequired(1)
+            .byNumberOfTapsRequired(1)
+            .byMinimumPressDuration(0.1)
+            .byAllowableMovement(1)
+            .byUserInteractionEnabled(YES) // 开启交互
+            .addLongPressGR(^(__kindof UILongPressGestureRecognizer * _Nullable gesture) {
+                if (gesture.state == UIGestureRecognizerStateBegan) {
+                    JobsLog(@"长按手势被触发");
+                }
+            })
+            .addTapGR(^(__kindof UITapGestureRecognizer * _Nullable gesture) {
+                JobsLog(@"单击手势被触发");
+            });
+    }
+}</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>F54BBA28-A4D0-46DB-A88D-255ACEB44E7E</string>
 	<key>IDECodeSnippetLanguage</key>

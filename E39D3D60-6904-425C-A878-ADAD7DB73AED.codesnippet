@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsOCTheme</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>/// 同名 .h
+#if __has_include(&lt;JobsOCDefs/JobsDefines.h&gt;)
+#import &lt;JobsOCDefs/JobsDefines.h&gt;
+#else
+#import "JobsDefines.h"
+#endif
+
+/// 控件使用宿主的语义颜色。语言变化时重新读取 jobsTr() 并刷新文案。
+self.view.byBgColor(JobsSystemBackgroundColor);
+self.titleLab.byText(@"标题".jobsTr())
+    .byTextCor(JobsLabelColor);
+self.subtitleLab.byText(@"补充说明".jobsTr())
+    .byTextCor(JobsSecondaryLabelColor);
+
+/// CGColor 是解析后的值。绑定时只使用回调传入的对象，复用同一 slot。
+[JobsThemeCenter.shared bindObject:self.cardView
+                              slot:@"Demo.card.border"
+                             apply:^(UIView *card, JobsThemeCenter *center) {
+    UIColor *separator = center.resolvedColorForKey(JobsThemeColorKeyOpaqueSeparator);
+    card.layer.byBorderWidth(1)
+        .byBorderColor(separator.CGColor);
+}];
+
+/// 仅在设置入口修改全局选择，三者按需调用。
+/// JobsThemeCenter.shared.setStyle(JobsThemeStyleLight);
+/// JobsThemeCenter.shared.setStyle(JobsThemeStyleDark);
+/// [JobsThemeCenter.shared followSystem];
+/// 删除绑定时使用原对象和同一个 slot。
+/// [JobsThemeCenter.shared unbindObject:self.cardView slot:@"Demo.card.border"];</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>E39D3D60-6904-425C-A878-ADAD7DB73AED</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Objective-C</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>语义色、CGColor 重绘、固定外观与跟随系统</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>OC@主题颜色与图层绑定</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

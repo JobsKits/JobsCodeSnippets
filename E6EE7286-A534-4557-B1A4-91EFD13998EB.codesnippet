@@ -9,69 +9,73 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftBaseDefines
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import SnapKit               // 约束布局
+// import JobsByUIKit           // UIKit 控件与布局
+// import JobsSwiftBaseDefines  // 基础常量、样式与主线程调度
 
-/// Jobs Swift DSL 快速 UI 全配置：按行删减
-private lazy var titleLabel: UILabel = { [unowned self] in
-    UILabel()
-        .byText { "标题" } // 设置文本
-        .byFont { JobsFont.boldSystemFont(ofSize: 16) } // 设置字体
-        .byTextColor { JobsCor.label } // 设置文字颜色
-        .byTextAlignment { .center } // 设置对齐方式
-        .byNumberOfLines { 1 } // 设置行数
-        .byLineBreakMode { .byTruncatingTail } // 设置截断方式
-        .byBgCor { JobsCor.clear } // 设置背景色
-        .byCornerRadius(8) // 设置圆角
-        .byMasksToBounds(true) // 裁剪圆角
-        .byAddTo(view) { make in // 加入父视图并部署约束
-            make.top.equalTo(self.gk_navigationBar.snp.bottom).offset(12)
-            make.left.right.equalToSuperview().inset(16)
-            make.height.equalTo(44)
-        }
-}()
+/// 在 viewDidLoad 中调用 showForm()，静态装配和事件各执行一次。
+private lazy var titleLabel = UILabel.jobsMake { _ in }
+    .byText("名称")
+    .byFont(JobsFont.boldSystemFont(ofSize: 16))
+    .byThemeTextColor(.textPrimary)
+    .byTextAlignment(.center)
+    .byNumberOfLines(1)
+    .byLineBreakMode(.byTruncatingTail)
+    .byAddTo(view) { [unowned self] make in
+        make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(12)
+        make.left.right.equalToSuperview().inset(16)
+        make.height.equalTo(44)
+    }
 
-private lazy var submitButton: UIButton = { [unowned self] in
-    UIButton.sys()
-        .byTitle("确认") // 设置标题
-        .byTitleColor(JobsCor.white) // 设置标题颜色
-        .byTitleFont(JobsFont.boldSystemFont(ofSize: 16)) // 设置标题字体
-        .byImage("checkmark.circle".sysImg) // 设置图片
-        .byImagePlacement(.leading, padding: 6) // 设置图文位置
-        .byContentEdgeInsets(UIEdgeInsets(top: 8, left: 14, bottom: 8, right: 14)) // 设置内容内边距
-        .byBackgroundColor(JobsCor.systemBlue) // 设置背景色
-        .byCornerRadius(10) // 设置圆角
-        .byMasksToBounds(true) // 裁剪圆角
-        .onTap { [weak self] sender in // 设置点按事件
-            guard let self else { return }
-            sender.byToggleSelected()
-        }
-        .byAddTo(view) { make in // 加入父视图并部署约束
-            make.left.right.equalToSuperview().inset(16)
-            make.height.equalTo(48)
-            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(16)
-        }
-}()
+private lazy var nameTextField = UITextField.jobsMake { _ in }
+    .byText("")
+    .byThemeTextColor(.textPrimary)
+    .byFont(JobsFont.systemFont(ofSize: 15))
+    .byTextAlignment(.left)
+    .byPlaceholder("请输入名称")
+    .byPlaceholderColor(JobsCor.secondaryLabel)
+    .byKeyboardType(.default)
+    .byClearButtonMode(.whileEditing)
+    .byThemeBackground(.backgroundSecondary)
+    .byCornerRadius(8)
+    .byAddTo(view) { [unowned self] make in
+        make.top.equalTo(titleLabel.snp.bottom).offset(12)
+        make.left.right.equalToSuperview().inset(16)
+        make.height.equalTo(44)
+    }
 
-private lazy var nameTextField: UITextField = { [unowned self] in
-    UITextField()
-        .byText("") // 设置文本
-        .byTextColor(JobsCor.label) // 设置文字颜色
-        .byFont(JobsFont.systemFont(ofSize: 15)) // 设置字体
-        .byTextAlignment(.left) // 设置对齐方式
-        .byPlaceholder("请输入名称") // 设置占位文字
-        .byPlaceholderColor(JobsCor.secondaryLabel) // 设置占位颜色
-        .byKeyboardType(.default) // 设置键盘类型
-        .byClearButtonMode(.whileEditing) // 设置清除按钮
-        .byDelegate(self) // 设置代理
-        .byBackgroundColor(JobsCor.secondarySystemBackground) // 设置背景色
-        .byCornerRadius(8) // 设置圆角
-        .byAddTo(view) { make in // 加入父视图并部署约束
-            make.top.equalTo(titleLabel.snp.bottom).offset(12)
-            make.left.right.equalToSuperview().inset(16)
-            make.height.equalTo(44)
+private lazy var submitButton = UIButton.sys()
+    .byTitle("确认")
+    .byThemeTitleColor(.onEmphasizedCard)
+    .byTitleFont(JobsFont.boldSystemFont(ofSize: 16))
+    .byImage("checkmark.circle".sysImg)
+    .byImagePlacement(.leading,
+                      padding: 6)
+    .byConfiguration { config in
+        config.byCornerStyle(.fixed)
+            .byBackground(UIBackgroundConfiguration.byClear()
+                .byBackgroundColor(JobsThemeCenter.shared.color(.emphasizedCard))
+                .byCornerRadius(10))
+    }
+    .onTap { [weak self] _ in
+        guard let self else {
+            return
         }
-}()
+        self.titleLabel.byText(self.nameTextField.text)
+    }
+    .byAddTo(view) { [unowned self] make in
+        make.left.right.equalToSuperview().inset(16)
+        make.height.equalTo(48)
+        make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom).inset(16)
+    }
 
+private func showForm() {
+    titleLabel.byVisible(YES)
+    nameTextField.byVisible(YES)
+    submitButton.byVisible(YES)
+}
 </string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>E6EE7286-A534-4557-B1A4-91EFD13998EB</string>

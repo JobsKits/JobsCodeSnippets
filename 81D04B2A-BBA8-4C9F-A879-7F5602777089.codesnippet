@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version='1.0'>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>om</string>
@@ -8,10 +9,15 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>jobsRunOnMain { [weak self] in
-    guard let self else { return }
-    
-}</string>
+	<string>/// 方法内展开。按需将以下导入放到文件顶部。
+// import JobsByUIKit           // UIKit 控件与布局
+// import JobsSwiftBaseDefines  // 基础常量、样式与主线程调度
+
+/// 异步投递到主线程，排队期间弱持有宿主。
+onMainAsync(self) { owner in
+    owner.&lt;#更新页面#&gt;
+}
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>81D04B2A-BBA8-4C9F-A879-7F5602777089</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -19,7 +25,7 @@
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>OnMain</string>
+	<string>使用 onMainAsync 异步回到主线程，排队时弱持有宿主。</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@OnMain</string>
 	<key>IDECodeSnippetUserSnippet</key>

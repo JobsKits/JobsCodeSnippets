@@ -13,7 +13,9 @@
     @jobs_weakify(self)
     return ^(&lt;#void_or_ParameterType _Nullable value#&gt;) {
         @jobs_strongify(self)
-        if (!self) return;
+        if (!self) {
+            return;
+        }
         &lt;#OriginalMethodBody#&gt;
     };
 }</string>

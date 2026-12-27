@@ -9,125 +9,84 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftBaseDefines
-import JobsByUIKit
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import SnapKit               // 约束布局
+// import JobsToast             // 轻提示
+// import JobsByUIKit           // UIKit 控件与布局
+// import JobsInheritance       // 基础控制器与自定义控件
+// import JobsSwiftBaseDefines  // 基础常量、样式与主线程调度
 
-private lazy var web: BaseWebView = { [unowned self] in
-    BaseWebView()
-        .byBackgroundColor(JobsCor.clear) // 设置背景色
-        .byAllowedHosts([])                  // 不限域
-        .byOpenBlankInPlace(true) // 设置新窗口打开方式
-        .byDisableSelectionAndCallout(false) // 设置选择菜单
-        .byUserAgentSuffixProvider { _ in // 设置 UA 后缀
-            // 按请求动态追加 UA 后缀；nil = 使用系统默认 UA。
-            // 需要区分页面时在此 return "YourApp/1.0"
-            return nil
-        }
-//        .byNormalizeMToWWW(false)               // ❗️关闭 m→www
-//        .byForceHTTPSUpgrade(false)             // ❗️关闭 http→https
-//        .bySafariFallbackOnHTTP(false)          // ❗️关闭 Safari 兜底
-//        .byInjectRedirectSanitizerJS(false)     // 可关，避免干涉 H5 自己跳转
-        /// URL 重写策略（默认不重写；这里保持关闭）
-        .byURLRewriter { _ in // 设置 URLRewriter
-            // 例如要做 http→https 升级：检测 url.scheme == "http" 再返回新 URL
-            // 现在返回 nil 表示不改写
-            return nil
-        }
-        /// Safari 兜底（默认不开）；返回 true 即交给 Safari 打开
-        .bySafariFallbackRule { _ in // 设置 Safari Fallback Rule
-            return false
-        }
-        /// 一键开导航栏（默认标题=webView.title，默认有返回键）
-        .byNavBarEnabled(true) // 设置 Nav Bar Enabled
-        .byNavBarStyle { s in // 设置 Nav Bar Style
-            s.byHairlineHidden(false)
-             .byBackgroundColor(JobsCor.systemBackground) // 设置背景色
-             .byTitleAlignmentCenter(true) // 设置 Title Alignment Center
-        }
-        /// 自定义返回键（想隐藏就：.byNavBarBackButtonProvider { nil }）
-        .byNavBarBackButtonProvider { // 设置 Nav Bar Back Button Provider
-            UIButton.sys()
-                .byBackgroundColor(JobsCor.clear) // 设置背景色
-                .byImage(UIImage(systemName: "chevron.left")) // 设置图片
-                .byTitle("返回") // 设置标题
-                .byTitleFont(JobsFont.systemFont(ofSize: 16, weight: .medium)) // 设置标题字体
-                .byTitleColor(JobsCor.label) // 设置标题颜色
-                .byContentEdgeInsets(.init(top: 6, left: 10, bottom: 6, right: 10)) // 设置内容边距
-                .byTapSound("Sound.wav") // 设置 Tap Sound
-        }
-        /// 返回行为：优先后退，否则关闭当前控制器
-        .byNavBarOnBack { [weak self] in // 设置 Nav Bar On Back
-            guard let self else { return }
-            closeByResult("")
-        }
-        /// 加载到目标视图上，并第一次配置新约束
-        .byAddTo(view) {[unowned self] make in // 加入父视图并部署约束
-            if view.jobs_hasVisibleTopBar() {
-                make.top.equalTo(self.gk_navigationBar.snp.bottom).offset(10)
-                make.left.right.bottom.equalToSuperview()
-            } else {
-                make.edges.equalToSuperview()
-            }
-         }
-        ///（并未加载到目标视图上）第一次部署新约束
-        .byMakeConstraints { [unowned self] make in // 部署约束
-            make.width.height.equalTo(AD(76))
-        }
-        /// 只修改某一条约束，其余约束不动
-        .byUpdateConstraints { [unowned self] make in // 更新约束
-            make.top.equalToSuperview().inset(8.h)
-        }
-        /// 清除以前的全部的旧约束，用目前最新的
-        .byRemakeConstraints { [unowned self] make in // 重建约束
-            make.top.equalTo(wrapperImgView.snp.bottom).offset(20.h)
-            make.left.equalTo(scrollView.frameLayoutGuide.snp.left).offset(20.w)
-            make.right.equalTo(scrollView.frameLayoutGuide.snp.right).inset(20.w)
-            make.height.equalTo(180.h)
-        }
-        /// 以下是依据前端暴露的自定义方法进行的JS交互
-        .registerMobileAction("navigateToHome") {  [weak self] body, reply in // 配置链式能力
-            /// 跳转到首页
-            self!.closeByResult("")
-            reply(nil)
-        }
-        .registerMobileAction("getToken") {  [weak self] body, reply in // 配置链式能力
-
-            reply(nil)
-        }
-        .registerMobileAction("navigateToSecurityCenter") {  [weak self] body, reply in // 配置链式能力
-            /// 跳转福利中心
-            reply(nil)
-        }
-        .registerMobileAction("navigateToLogin") {  [weak self] body, reply in // 配置链式能力
-            /// 跳转到登录页
-            reply(nil)
-        }
-        .registerMobileAction("navigateToDeposit") {  [weak self] body, reply in // 配置链式能力
-            /// 跳转到充值页
-            reply(nil)
-        }
-        .registerMobileAction("closeWebView") {  [weak self] body, reply in // 配置链式能力
-            /// 关闭WebView
-            reply(nil)
-        }
-        .registerMobileAction("showToast") {  [weak self] body, reply in // 配置链式能力
-            /// 显示Toast
-            JobsToast.show(
-                text: body.stringValue(for: "message") ?? "",
-                config: JobsToast.Config()
-                    .byBackgroundColor(JobsCor.systemGreen.withAlphaComponent(0.9)) // 设置背景色
-                    .byCornerRadius(12) // 设置圆角
-            )
-            reply(nil)
-        }
-}()
+private lazy var web = BaseWebView()
+    .byThemeBackground(.backgroundPrimary)
+    .byAllowedHosts(["&lt;#可信主机名#&gt;"])
+    .byBridgeAllowedOrigins(["https://&lt;#可信主机名#&gt;"])
+    .byOpenBlankInPlace(true)
+    .byDisableSelectionAndCallout(false)
+    .byUserAgentSuffixProvider { _ in
+        return nil
+    }
+    .byURLRewriter { _ in
+        return nil
+    }
+    .bySafariFallbackRule { _ in
+        return false
+    }
+    .byNavBarEnabled(true)
+    .byNavBarStyle { style in
+        style.byHairlineHidden(false)
+            .byBackgroundColor(JobsCor.systemBackground)
+            .byTitleAlignmentCenter(true)
+    }
+    .byNavBarBackButtonProvider {
+        UIButton.sys()
+            .byImage("chevron.left".sysImg)
+            .byTitle("返回")
+            .byTitleFont(JobsFont.systemFont(ofSize: 16,
+                                             weight: .medium))
+            .byThemeTitleColor(.textPrimary)
+    }
+    .byNavBarOnBack { [weak self] in
+        self?.&lt;#返回或关闭页面()#&gt;
+    }
+    .byAddTo(view) { [unowned self] make in
+        make.edges.equalTo(view.safeAreaLayoutGuide)
+    }
+    .registerMobileAction("navigateToHome") { [weak self] _, reply in
+        self?.&lt;#返回首页()#&gt;
+        reply(nil)
+    }
+    .registerMobileAction("getToken") { _, reply in
+        /// 示例不提供业务凭据。
+        reply(nil)
+    }
+    .registerMobileAction("navigateToSecurityCenter") { [weak self] _, reply in
+        self?.&lt;#打开安全中心()#&gt;
+        reply(nil)
+    }
+    .registerMobileAction("navigateToLogin") { [weak self] _, reply in
+        self?.&lt;#打开登录页()#&gt;
+        reply(nil)
+    }
+    .registerMobileAction("navigateToDeposit") { [weak self] _, reply in
+        self?.&lt;#打开充值页()#&gt;
+        reply(nil)
+    }
+    .registerMobileAction("closeWebView") { [weak self] _, reply in
+        self?.&lt;#关闭页面()#&gt;
+        reply(nil)
+    }
+    .registerMobileAction("showToast") { body, reply in
+        JobsToast.show(text: body.stringValue(for: "message") ?? "")
+        reply(nil)
+    }
 </string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>F190511A-E843-4154-9ADF-F75BC4BA55CB</string>
 	<key>IDECodeSnippetLanguage</key>
 	<string>Xcode.SourceCodeLanguage.Swift</string>
 	<key>IDECodeSnippetSummary</key>
-	<string></string>
+	<string>可信主机与桥接来源、网页导航栏和自定义消息。</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@BaseWebView</string>
 	<key>IDECodeSnippetUserSnippet</key>

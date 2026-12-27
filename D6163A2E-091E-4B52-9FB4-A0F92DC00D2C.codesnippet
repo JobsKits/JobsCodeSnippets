@@ -9,139 +9,75 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsByUIKit
-import JobsSwiftBaseDefines
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import SnapKit               // 约束布局
+// import JobsByUIKit           // UIKit 控件与布局
+// import JobsTextTools         // 富文本
+// import JobsSwiftBaseDefines  // 基础常量、样式与主线程调度
 
-private lazy var tv1: UITextView = {
-    UITextView()
-        .byFont(JobsFont.systemFont(ofSize: 16)) // 设置字体
-        .byKeyboardType(.default) // 设置键盘类型
-        .byEditable(true) // 设置可编辑
-        .bySelectable(true) // 设置可选择
-        .byTextContainerInset(UIEdgeInsets(top: 8, left: 10, bottom: 8, right: 10)) // 设置文本内边距
-        .byRoundedBorder(color: JobsCor.systemGray4, width: 1, radius: 8) // 设置 Rounded Border
-        .byPlaceHolder("哈哈哈哈".tr) // 设置占位文字
-        .byPlaceHolderCor(JobsCor.blue) // 设置占位颜色
-        .byPlaceHolderFont(JobsFont.boldSystemFont(ofSize: 15)) // 设置占位字体
-        .byHintLimit(12) { lb in // 设置 Hint Limit
-            lb.byFont(JobsFont.monospacedDigitSystemFont(ofSize: 11, weight: .semibold))
-                .byTextColor(JobsCor.red) // 设置文字颜色
-        }
-        .byOnInput(limit: nil) { [unowned self] char, value, mode, isLimited, text ,tv in // 设置 On Input
-            guard let self else { return }
-            // text 就是当前 UITextView.text（保证不是 nil，空就是 ""）
-            // value 仍然是“本次变更后的值”（由监听器计算出来的 new）
-            // char：删除/回车时为 ""
-            // mode：space/delete/return/normal
-            // isLimited：是否设置了限制（limit != nil）
-            print("✏️ char='\(char)' value='\(value)' mode=\(mode) limited=\(isLimited) text='\(text)'")
-        }
-        .byBeginEditing { value in // 绑定开始编辑
-            print("✍️ begin:", value)
-        }
-        .byEndEditing { value in // 绑定结束编辑
-            print("✅ end:", value)
-        }
-        /// 加载到目标视图上，并第一次配置新约束
-        .byAddTo(view) {[unowned self] make in // 加入父视图并部署约束
-            if view.jobs_hasVisibleTopBar() {
-                make.top.equalTo(self.gk_navigationBar.snp.bottom).offset(10)
-                make.left.right.bottom.equalToSuperview()
-            } else {
-                make.edges.equalToSuperview()
-            }
-         }
-        ///（并未加载到目标视图上）第一次部署新约束
-        .byMakeConstraints { [unowned self] make in // 部署约束
-            make.width.height.equalTo(AD(76))
-        }
-        /// 只修改某一条约束，其余约束不动
-        .byUpdateConstraints { [unowned self] make in // 更新约束
-            make.top.equalToSuperview().inset(8.h)
-        }
-        /// 清除以前的全部的旧约束，用目前最新的
-        .byRemakeConstraints { [unowned self] make in // 重建约束
-            make.top.equalTo(wrapperImgView.snp.bottom).offset(20.h)
-            make.left.equalTo(scrollView.frameLayoutGuide.snp.left).offset(20.w)
-            make.right.equalTo(scrollView.frameLayoutGuide.snp.right).inset(20.w)
-            make.height.equalTo(180.h)
-        }
-        .byBorderColor(JobsCor.cyan) // 设置边框颜色
-        .byBorderWidth(0.5) // 设置边框宽度
-        .byMasksToBounds(YES) // 设置图层裁剪
-        .byClipsToBounds(YES) // 设置裁剪
-        /// 切角@平面四个角全切
-        .byCornerRadius(8.h) // 设置圆角
-        /// 切角@切固定角，iOS11及其以后可用。需要再配合layer.cornerRadius以生效
-        .byMaskedCorners([.layerMinXMinYCorner, .layerMaxXMinYCorner]) // 设置 Masked Corners
-        /// 切角@切固定角，兼容旧版本iOS系统
-        .byCornerRaduis(corner: [.bottomLeft, .bottomRight], raduis: 4) // 设置 Corner Raduis
-    }()
+private lazy var tv1 = UITextView.jobsMake { _ in }
+    .byFont(JobsFont.systemFont(ofSize: 16))
+    .byKeyboardType(.default)
+    .byEditable(true)
+    .bySelectable(true)
+    .byTextContainerInset(UIEdgeInsets(top: 8,
+                                       left: 10,
+                                       bottom: 8,
+                                       right: 10))
+    .byRoundedBorder(color: JobsCor.separator,
+                     width: 1,
+                     radius: 8)
+    .byPlaceHolder("请输入简介")
+    .byPlaceHolderCor(JobsCor.secondaryLabel)
+    .byPlaceHolderFont(JobsFont.systemFont(ofSize: 15))
+    .byHintLimit(12) { label in
+        label.byFont(JobsFont.monospacedDigitSystemFont(ofSize: 11,
+                                                        weight: .semibold))
+            .byThemeTextColor(.textSecondary)
+    }
+    /// 上面的计数提示已经锁定上限，输入回调无需重复配置。
+    .byOnInput(limit: nil) { _, value, mode, limited, _, _ in
+        print("长度 \(value.count)，输入方式 \(mode)，达到上限 \(limited)")
+    }
+    .byBeginEditing { _ in
+        print("开始输入")
+    }
+    .byEndEditing { _ in
+        print("结束输入")
+    }
+    .byAddTo(view) { [unowned self] make in
+        make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(16)
+        make.left.right.equalToSuperview().inset(16)
+        make.height.equalTo(120)
+    }
 
-private lazy var tvRed: UITextView = {
-    UITextView()
-        .byAttributedText(NSMutableAttributedString( // 设置富文本
-            string: "🔴 自定义红色链接：",
-            attributes: [.font: JobsFont.systemFont(ofSize: 15),
-                         .foregroundColor: JobsCor.secondaryLabel] // 配置链式能力
-        ).byAdd(NSAttributedString(
-            string: " Jobs 官网",
-            attributes: [.link: URL(string: "https://www.google.com")!,
-                         .font: JobsFont.boldSystemFont(ofSize: 16)] // 配置链式能力
-        )).byAdd(NSAttributedString(
-            string: "\n客服电话：400-123-4567",
-            attributes: [.font: JobsFont.systemFont(ofSize: 15)]
-        )))
-        .byEditable(false) // 设置可编辑
-        .bySelectable(true) // 设置可选择
-        .byDataDetectorTypes([.link, .phoneNumber]) // 设置数据识别
-        .byLinkTextAttributes([ // 设置 Link Text Attributes
-            .foregroundColor: JobsCor.systemRed, // 配置链式能力
-            .underlineStyle: NSUnderlineStyle.single.rawValue // 配置链式能力
-        ])
-        .byTextContainerInset(UIEdgeInsets(top: 8, left: 10, bottom: 8, right: 10)) // 设置文本内边距
-        .byRoundedBorder(color: JobsCor.systemGray4, width: 1, radius: 8) // 设置 Rounded Border
-        .jobs_onBeginEditing { value in // 设置 _on Begin Editing
-            print("✍️ begin:", value)
-        }
-        .jobs_onEndEditing { value in // 设置 _on End Editing
-            print("✅ end:", value)
-        }
-        /// 加载到目标视图上，并第一次配置新约束
-        .byAddTo(view) {[unowned self] make in // 加入父视图并部署约束
-            if view.jobs_hasVisibleTopBar() {
-                make.top.equalTo(self.gk_navigationBar.snp.bottom).offset(10)
-                make.left.right.bottom.equalToSuperview()
-            } else {
-                make.edges.equalToSuperview()
-            }
-         }
-        ///（并未加载到目标视图上）第一次部署新约束
-        .byMakeConstraints { [unowned self] make in // 部署约束
-            make.width.height.equalTo(AD(76))
-        }
-        /// 只修改某一条约束，其余约束不动
-        .byUpdateConstraints { [unowned self] make in // 更新约束
-            make.top.equalToSuperview().inset(8.h)
-        }
-        /// 清除以前的全部的旧约束，用目前最新的
-        .byRemakeConstraints { [unowned self] make in // 重建约束
-            make.top.equalTo(wrapperImgView.snp.bottom).offset(20.h)
-            make.left.equalTo(scrollView.frameLayoutGuide.snp.left).offset(20.w)
-            make.right.equalTo(scrollView.frameLayoutGuide.snp.right).inset(20.w)
-            make.height.equalTo(180.h)
-        }
-        .byBorderColor(JobsCor.cyan) // 设置边框颜色
-        .byBorderWidth(0.5) // 设置边框宽度
-        .byMasksToBounds(YES) // 设置图层裁剪
-        .byClipsToBounds(YES) // 设置裁剪
-        /// 切角@平面四个角全切
-        .byCornerRadius(8.h) // 设置圆角
-        /// 切角@切固定角，iOS11及其以后可用。需要再配合layer.cornerRadius以生效
-        .byMaskedCorners([.layerMinXMinYCorner, .layerMaxXMinYCorner]) // 设置 Masked Corners
-        /// 切角@切固定角，兼容旧版本iOS系统
-        .byCornerRaduis(corner: [.bottomLeft, .bottomRight], raduis: 4) // 设置 Corner Raduis
-}()
+/// 链接交互要求允许选取且不可编辑。
+private lazy var tvRed = UITextView.jobsMake { _ in }
+    .byAttributedText(JobsRichText.make([
+        JobsRichRun(.text("帮助文档 "))
+            .font(JobsFont.systemFont(ofSize: 15))
+            .color(JobsCor.label),
+        JobsRichRun(.text("Swift 官网"))
+            .font(JobsFont.boldSystemFont(ofSize: 16))
+            .link("https://www.swift.org/"),
+        JobsRichRun(.text("\n客服电话：400-123-4567"))
+            .font(JobsFont.systemFont(ofSize: 15))
+    ]))
+    .byEditable(false)
+    .bySelectable(true)
+    .byDataDetectorTypes([.link, .phoneNumber])
+    .byLinkTextAttributes([
+        .foregroundColor: JobsCor.link,
+        .underlineStyle: NSUnderlineStyle.single.rawValue
+    ])
+    .byRoundedBorder(color: JobsCor.separator,
+                     width: 1,
+                     radius: 8)
+    .byAddTo(view) { [unowned self] make in
+        make.top.equalTo(tv1.snp.bottom).offset(16)
+        make.left.right.height.equalTo(tv1)
+    }
 </string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>D6163A2E-091E-4B52-9FB4-A0F92DC00D2C</string>
@@ -150,7 +86,7 @@ private lazy var tvRed: UITextView = {
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string></string>
+	<string>输入提示、字数锁定、编辑监听与只读链接。</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@UITextView</string>
 	<key>IDECodeSnippetUserSnippet</key>

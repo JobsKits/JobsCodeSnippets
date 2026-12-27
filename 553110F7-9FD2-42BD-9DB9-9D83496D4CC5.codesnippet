@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version='1.0'>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>plan</string>
@@ -8,11 +9,15 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftTaskCenter
+	<string>/// 方法内展开。按需将以下导入放到文件顶部。
+// import JobsSwiftTaskCenter  // 任务调度
 
-let task = JobsPlan.after(.second * 2).do {
-    print(&quot;2 秒后执行&quot;)
-}</string>
+let task = JobsPlan.after(.second * 2)
+    .do {
+        print("2 秒后执行")
+    }
+/// 需要提前取消时由宿主持有 task，并调用 task.cancel()。
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>553110F7-9FD2-42BD-9DB9-9D83496D4CC5</string>
 	<key>IDECodeSnippetLanguage</key>

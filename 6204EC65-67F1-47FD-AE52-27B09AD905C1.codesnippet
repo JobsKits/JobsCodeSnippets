@@ -2,17 +2,21 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>IDECodeSnippetCompletionPrefix</key>
-    <string>JobsDebugPanel</string>
-    <key>IDECodeSnippetCompletionScopes</key>
-    <array><string>All</string></array>
-    <key>IDECodeSnippetContents</key>
-    <string>#if DEBUG
-import JobsDebugPanel
-import JobsNetworking
-import JobsByUIKit
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsDebugPanel</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>/// 方法内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import JobsByUIKit     // UIKit 控件与布局
+// import JobsDebugPanel  // 调试面板
+// import JobsNetworking  // 网络请求
 
-// byStart() 注册监听，入口默认隐藏；摇动显示，长按隐藏，再摇恢复。
+#if DEBUG
+/// byStart() 注册监听。入口默认隐藏，摇动显示，长按隐藏，再摇恢复。
 JobsDebugPanel.shared
     .byEnvironments([
         JobsDebugEnvironment()
@@ -37,18 +41,19 @@ JobsDebugPanel.shared
     )
     .byStart()
 
-// 独占界面进入时 true，退出时 false；不改原长按隐藏状态或拖动位置。
+/// 独占界面进入时 true，退出时 false，不改原长按隐藏状态或拖动位置。
 // JobsDebugPanel.shared.byFloatingEntrySuppressed(&lt;#是否临时独占界面#&gt;)
-#endif</string>
-    <key>IDECodeSnippetIdentifier</key>
-    <string>6204EC65-67F1-47FD-AE52-27B09AD905C1</string>
-    <key>IDECodeSnippetLanguage</key>
-    <string>Xcode.SourceCodeLanguage.Swift</string>
-    <key>IDECodeSnippetTitle</key>
-    <string>Swift@JobsDebugPanel</string>
-    <key>IDECodeSnippetUserSnippet</key>
-    <true/>
-    <key>IDECodeSnippetVersion</key>
-    <integer>2</integer>
+#endif
+</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>6204EC65-67F1-47FD-AE52-27B09AD905C1</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>Swift@JobsDebugPanel</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
 </dict>
 </plist>

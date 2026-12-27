@@ -8,158 +8,81 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>/// AppToolsProtocol
-/// UIView API 语义：同一个 Selector 不承担不同副作用
-/// view.byRemove(); // UIView+DSL：移出父视图
-/// view.byClearConstraints(); // UIView+MasonryDSL：清空 Masonry 约束
-@synthesize viewModel = _viewModel;
-#pragma mark —— BaseProtocol
-/// 单例化和销毁
-+(void)destroySingleton{
-    static_tipsView01OnceToken = 0;
-    static_tipsView01 = nil;
-}
+	<string>/// 将类声明放入同名 .h，以下实现放入 .m。
+@interface DemoContentView : UIView
 
-static BaiShaETProjTipsView01 *static_tipsView01 = nil;
-static dispatch_once_t static_tipsView01OnceToken;
-+(instancetype)sharedInstance{
-    dispatch_once(&amp;static_tipsView01OnceToken, ^{
-        static_tipsView01 = BaiShaETProjTipsView01.new;
-    });return static_tipsView01;
-}
-#pragma mark —— SysMethod
--(instancetype)init{
-    if (self = [super init]) {
-        self.byBgColor(JobsWhiteColor); // 设置背景色
-    };
-    return self;
-}
+Prop_strong()UILabel *titleLab;
+-(jobsByIDBlock _Nonnull)jobsRichViewByModel;
+-(JobsRetViewByIDBlock _Nonnull)JobsRichViewByModel;
++(JobsRetCGSizeByIDBlock _Nonnull)viewSizeByModel;
+
+@end
+
+@implementation DemoContentView
 
 -(instancetype)initWithFrame:(CGRect)frame{
     if (self = [super initWithFrame:frame]) {
-        @jobs_weakify(self)
-        [self addNotificationName:kReachabilityChangedNotification
-                            block:^(id _Nullable weakSelf,
-                                    id _Nullable arg) {
-            @jobs_strongify(self)
-            NSNotification *notification = (NSNotification *)arg;
-            NSLog(@"通知传递过来的 = %@",notification.object);
-        }];
-    };
-    return self;
+        self.byBgColor(JobsSystemBackgroundColor)
+            .byCornerRadius(JobsWidth(12))
+            .byClipsToBounds(YES);
+    };return self;
 }
 
--(void)drawRect:(CGRect)rect{
-    [super drawRect:rect];
-}
-
--(void)layoutSubviews{
-    [super layoutSubviews];
-    JobsLock(self.size = [MSHomePopupView viewSizeWithModel:nil];)
-    /// 内部指定圆切角
-    [self appointCornerCutToCircleByRoundingCorners:UIRectCornerTopLeft | UIRectCornerTopRight
-                                        cornerRadii:CGSizeMake(JobsWidth(8), JobsWidth(8))];
-}
-#pragma mark —— BaseViewProtocol
-- (instancetype)initWithSize:(CGSize)thisViewSize{
-    if (self = [super init]) {
-        self.byBgColor(JobsWhiteColor); // 设置背景色
-    };
-    return self;
-}
-/// 具体由子类进行复写【数据定UI】【如果所传参数为基本数据类型，那么包装成对象NSNumber进行转化承接】
--(JobsRetViewByIDBlock _Nonnull)JobsRichViewByModel{
-    @jobs_weakify(self)
-    return ^__kindof UIView *_Nullable(JobsExcelConfigureViewModel *_Nullable data){
-        @jobs_strongify(self)
-        self.jobsRichViewByModel(data);
-        return self;
-    };
-}
-/// 具体由子类进行复写【数据定UI】【如果所传参数为基本数据类型，那么包装成对象NSNumber进行转化承接】
 -(jobsByIDBlock _Nonnull)jobsRichViewByModel{
     @jobs_weakify(self)
-    return ^(UIViewModel *_Nullable model) {
+    return ^(id data) {
         @jobs_strongify(self)
-        self.viewModel = model;
-        if (model) {
-
+        if (!self) {
+            return;
         }
-    };
-}
-/// 具体由子类进行复写【数据尺寸】【如果所传参数为基本数据类型，那么包装成对象NSNumber进行转化承接】
-+(JobsRetCGSizeByIDBlock _Nonnull)viewSizeByModel{
-    return ^CGSize(id _Nullable data){
-        return CGSizeMake(JobsWidth(311), JobsWidth(363));
+        UIViewModel *model = [data isKindOfClass:UIViewModel.class] ? data : nil;
+        self.titleLab.byText(model.text ?: @"");
     };
 }
 
--(JobsRetCGSizeByIDBlock _Nonnull)viewSizeByModel{
+-(JobsRetViewByIDBlock _Nonnull)JobsRichViewByModel{
     @jobs_weakify(self)
-    return ^CGSize(id _Nullable data){
+    return ^__kindof UIView *(id data) {
         @jobs_strongify(self)
-        return self.class.viewSizeByModel(data);
+        if (self) {
+            self.jobsRichViewByModel(data);
+        };return self;
     };
 }
-#pragma mark —— lazyLoad
--(FMLoginByPhoneView *)phoneView{
-    if(!_phoneView){
-        @jobs_weakify(self)
-        _phoneView = FMLoginByPhoneView
-            .JobsRichViewByModel(nil) // 配置链式能力
-            .JobsBlock1(^(id _Nullable data) { // 配置链式能力
 
-            }).addOn(self.view)
-            .byAdd(^(MASConstraintMaker *make) { // 部署约束
-                @jobs_strongify(self)
-                /// TODO
-            })
++(JobsRetCGSizeByIDBlock _Nonnull)viewSizeByModel{
+    return ^CGSize(id data) {
+        return CGSizeMake(JobsWidth(288), JobsWidth(64));
     };
-    return _phoneView;
 }
 
--(FMLoginByUsrNameView *)loginByUsrNameView{
-    if(!_loginByUsrNameView){
-        _loginByUsrNameView = FMLoginByUsrNameView
-            .BySize(FMLoginByUsrNameView.viewSizeByModel(nil)) // 配置链式能力
-            .JobsRichViewByModel2(nil) // 配置链式能力
-            .JobsBlock1(^(id  _Nullable data) { // 配置链式能力
-                
-            });
-    };
-    return _loginByUsrNameView;
+-(UILabel *)titleLab{
+    if (!_titleLab) {
+        _titleLab = jobsMakeLabel(^(UILabel *label) {
+            label.byFont(UIFontWeightSemiboldSize(15))
+                .byTextCor(JobsLabelColor)
+                .byNumberOfLines(1)
+                .byLineBreakMode(NSLineBreakByTruncatingTail)
+                .addOn(self)
+                .byAdd(^(MASConstraintMaker *make) {
+                    make.left.mas_equalTo(JobsWidth(12));
+                    make.right.mas_equalTo(-JobsWidth(12));
+                    make.centerY.mas_equalTo(0);
+                });
+        });
+    };return _titleLab;
 }
 
--(UIButton *)statusBtn{
-    if(!_statusBtn){
-        @jobs_weakify(self)
-        _statusBtn = BaseButton.jobsInit()
-            .jobsResetBtnBgCor(JobsClearColor) // 兼容新旧管线：设置背景色
-            .jobsResetBtnTitle(JobsInternationalization(@"Unverified")) // 兼容新旧管线：设置标题
-            .jobsResetBtnTitleCor(JobsCor(@"#F53F3F")) // 兼容新旧管线：设置标题颜色
-            .jobsResetBtnTitleFont(pingFangHKRegular(JobsWidth(14))) // 兼容新旧管线：设置标题字体
-            .byTintColor(JobsCor(@"#F53F3F")) // 设置 tint 色
-            .onClickBy(^(UIButton *x){ // 绑定事件
-                @jobs_strongify(self)
-                self.getCurrentViewController.comingToPushVC(FMForgotPwdVC.new);
-            })
-            .onLongPressGestureBy(^(id data){ // 绑定事件
-                JobsLog(@"");
-            })
-            .jobsResetBtnLayerBy(jobsMakeLocationModel(^(__kindof JobsLocationModel * _Nullable data) { // 兼容新旧管线：设置图层
-                data
-                    .byLayerCor(JobsCor(@"#F53F3F"))
-                    .byJobsWidth(1)
-                    .byCornerRadiusValue(JobsWidth(32 / 2));
-            }))
-            .addOn(self.view) // 加入父视图
-            .byAdd(^(MASConstraintMaker *make) { // 部署约束
-                @jobs_strongify(self)
-                /// TODO
-            });
-    };
-    return _statusBtn;
-}</string>
+@end
+
+/// 宿主的 getter 中一次装配，更新数据时只调用 jobsRichViewByModel(model)。
+/// _card = DemoContentView.new
+///     .JobsRichViewByModel(model)
+///     .addOn(self.view)
+///     .byAdd(^(MASConstraintMaker *make) {
+///         make.center.mas_equalTo(CGPointZero);
+///         make.size.mas_equalTo(DemoContentView.viewSizeByModel(model));
+///     });</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>EBEC19B2-1331-4B5D-AD2A-CC5272A0BE85</string>
 	<key>IDECodeSnippetLanguage</key>

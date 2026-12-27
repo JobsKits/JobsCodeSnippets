@@ -8,78 +8,100 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>@implementation DemoVC
+	<string>/// 同名 .h 声明 DemoVC，页面使用宿主自动注入的主题和语言入口。
+@interface DemoVC ()
+
+Prop_strong()UILabel *titleLab;
+Prop_strong()UIButton *submitBtn;
+
+@end
+
+@implementation DemoVC
 
 -(void)viewDidLoad{
     [super viewDidLoad];
     self.view
         .byBgColor(JobsSystemBackgroundColor) // 自动登记主题背景 Key
         .byUserInteractionEnabled(YES); // 开启交互
-    [self configNav];
-    [self configSubviews];
+    self.configNav();
+    self.configSubviews();
 }
 
--(void)configNav{
-    /// 主题只重放已标记的背景 / 文字资源；右上角入口保持透明，其它动作收进下拉列表
-    self
-        .byGKNavTitle(@"Demo")
-        .byGKNavTitleColor(JobsLabelColor)
-        .byGKNavTitleFont(UIFontWeightBoldSize(17));
+-(jobsByVoidBlock _Nonnull)configNav{
+    @jobs_weakify(self)
+    return ^{
+        @jobs_strongify(self)
+        if (self) {
+            self.byGKNavTitle(@"示例".jobsTr())
+                .byGKNavTitleColor(JobsLabelColor)
+                .byGKNavTitleFont(UIFontWeightBoldSize(17));
+        }
+    };
 }
 
--(void)configSubviews{
-    self.titleLab.byHidden(NO); // 显示标题
-    self.submitBtn.byHidden(NO); // 显示按钮
+-(jobsByVoidBlock _Nonnull)configSubviews{
+    @jobs_weakify(self)
+    return ^{
+        @jobs_strongify(self)
+        if (self) {
+            self.titleLab.byHidden(NO);
+            self.submitBtn.byHidden(NO);
+        }
+    };
 }
 
 -(UILabel *)titleLab{
     if (!_titleLab) {
+        @jobs_weakify(self)
         _titleLab = jobsMakeLabel(^(__kindof UILabel * _Nullable label) {
             label
-                .byText(@"标题") // 设置文本
-                .byFont(UIFontWeightBoldSize(16)) // 设置字体
+                .byText(@"标题".jobsTr())
+                .byFont(UIFontWeightBoldSize(16))
                 .byTextCor(JobsLabelColor) // 自动登记主题文字 Key
-                .byTextAlignment(NSTextAlignmentCenter) // 设置对齐方式
-                .byNumberOfLines(1) // 设置行数
-                .byLineBreakMode(NSLineBreakByTruncatingTail) // 设置截断方式
+                .byTextAlignment(NSTextAlignmentCenter)
+                .byNumberOfLines(1)
+                .byLineBreakMode(NSLineBreakByTruncatingTail)
                 .byAdjustsFontForContentSizeCategory(YES) // 跟随系统字体
                 .byAdjustsFontSizeToFitWidth(YES) // 宽度不足时缩放
                 .byMinimumScaleFactor(0.75f) // 最小缩放比例
-                .byBgColor(JobsClearColor) // 设置背景色
-                .addOn(self.view) // 加入父视图
-                .byAdd(^(MASConstraintMaker *make) { // 部署约束
+                .byBgColor(JobsClearColor)
+                .addOn(self.view)
+                .byAdd(^(MASConstraintMaker *make) {
+                    @jobs_strongify(self)
                     make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop).offset(JobsWidth(16));
                     make.left.right.equalTo(self.view).inset(JobsWidth(16));
                     make.height.mas_equalTo(JobsWidth(24));
                 });
         });
-    };
-    return _titleLab;
+    };return _titleLab;
 }
 
 -(UIButton *)submitBtn{
     if (!_submitBtn) {
+        @jobs_weakify(self)
         _submitBtn = jobsMakeButton(^(__kindof UIButton * _Nullable button) {
             button
-                .jobsResetBtnTitle(@"确认") // 兼容新旧管线：设置标题
-                .jobsResetBtnTitleCor(JobsWhiteColor) // 兼容新旧管线：设置标题颜色
-                .jobsResetBtnTitleFont(UIFontWeightBoldSize(16)) // 兼容新旧管线：设置标题字体
-                .jobsResetBtnBgCor(JobsSystemBlueColor) // 兼容新旧管线：设置背景色
-                .jobsResetBtnCornerRadiusValue(JobsWidth(10)) // 兼容新旧管线：设置圆角
-                .byTintColor(JobsWhiteColor) // 设置 tint 色
-                .addOn(self.view) // 加入父视图
-                .byAdd(^(MASConstraintMaker *make) { // 部署约束
+                .jobsResetBtnTitle(@"确认".jobsTr())
+                .jobsResetBtnTitleCor(JobsWhiteColor)
+                .jobsResetBtnTitleFont(UIFontWeightBoldSize(16))
+                .jobsResetBtnBgCor(@"#164B92".cor)
+                .jobsResetBtnCornerRadiusValue(JobsWidth(10))
+                .onClickBy(^(UIButton *sender) {
+                    &lt;#提交操作#&gt;
+                })
+                .byTintColor(JobsWhiteColor)
+                .addOn(self.view)
+                .byAdd(^(MASConstraintMaker *make) {
+                    @jobs_strongify(self)
                     make.left.right.equalTo(self.view).inset(JobsWidth(16));
                     make.height.mas_equalTo(JobsWidth(48));
                     make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom).offset(-JobsWidth(16));
                 });
         });
-    };
-    return _submitBtn;
+    };return _submitBtn;
 }
 
-@end
-</string>
+@end</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>7DAC1E49-9A31-4A3F-999A-454F36794AA8</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -87,7 +109,7 @@
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>创建UIViewController的各个相关生命周期</string>
+	<string>控制器懒加载与宿主导航栏配置</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@UIViewController</string>
 	<key>IDECodeSnippetUserSnippet</key>

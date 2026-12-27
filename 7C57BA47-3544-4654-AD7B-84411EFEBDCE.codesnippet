@@ -2,40 +2,43 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftDeviceLaunchGate</string>
 	<key>IDECodeSnippetCompletionScopes</key>
 	<array>
 		<string>All</string>
 	</array>
-	<key>IDECodeSnippetIdentifier</key>
-	<string>7C57BA47-3544-4654-AD7B-84411EFEBDCE</string>
-	<key>IDECodeSnippetVersion</key>
-	<integer>2</integer>
 	<key>IDECodeSnippetContents</key>
-	<string>/// 宿主已包含JobsDeviceLaunchGate目录；放在AppDelegate.didFinishLaunching业务初始化之前。
-JobsDeviceLaunchGate.shared.configureBeforeLaunch(
-    policy: { report in
-        report.isJailbroken
-    },
-    blockedViewControllerFactory: { decision in
-        JobsDeviceBlockedVC(decision: decision)
-    }
-)
-let decision = JobsDeviceLaunchGate.shared.evaluateAtLaunch()
+	<string>/// 方法内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import JobsSwiftDeviceGuard  // 设备环境核验
+
+/// 宿主已包含 JobsDeviceLaunchGate。放在 AppDelegate.didFinishLaunching 业务初始化之前。
+let gate = JobsDeviceLaunchGate.shared
+gate.configureBeforeLaunch(policy: { report in
+    return report.isJailbroken
+},
+                           blockedViewControllerFactory: { decision in
+                               return JobsDeviceBlockedVC(decision: decision)
+                           })
+let decision = gate.evaluateAtLaunch()
 if decision.isDeviceBlocked {
-    /// 返回成功等待Scene创建拦截页，后面的业务启动与super调用不执行。
+    /// 等待 Scene 创建拦截页。
     return true
 }
-/// 继续原有启动流程；decision/report保留供后续接口读取。
+/// 继续原有启动流程。
 </string>
-	<key>IDECodeSnippetCompletionPrefix</key>
-	<string>JobsSwiftDeviceLaunchGate</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>7C57BA47-3544-4654-AD7B-84411EFEBDCE</string>
 	<key>IDECodeSnippetLanguage</key>
 	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>宿主启动前同步检测、冻结判定、Scene全屏拦截及策略/页面预埋接口</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@JobsDeviceLaunchGate启动接口</string>
 	<key>IDECodeSnippetUserSnippet</key>
 	<true/>
-	<key>IDECodeSnippetSummary</key>
-	<string>宿主启动前同步检测、冻结判定、Scene全屏拦截及策略/页面预埋接口</string>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
 </dict>
 </plist>

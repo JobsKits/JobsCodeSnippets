@@ -9,21 +9,18 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftGraphicCaptcha
+	<string>/// 方法内展开。按需将以下导入放到文件顶部。
+// import JobsSwiftGraphicCaptcha  // 图形验证码
 
 let captchaView = JobsSwiftGraphicCaptchaView()
-/// 五类独立字符池：英文大写、英文小写、阿拉伯数字、简体汉字、繁体汉字
-/// 可切换 twoMixedConfig / threeMixedConfig / fourMixedConfig / fullMixedConfig
-captchaView.config = .fourMixedConfig
-captchaView.refreshCaptcha()
-
-/// 自定义精确组合示例：英文大写 + 简体汉字 + 繁体汉字
-captchaView.config = JobsSwiftGraphicCaptchaConfig(
-    length: 4,
-    caseSensitive: true,
-    characterUnits: [.uppercaseLetter, .simplifiedChinese, .traditionalChinese],
-    mixedGroupCount: 3
-)</string>
+/// 配置赋值会自动刷新。预设可选 .twoMixedConfig、.threeMixedConfig、.fourMixedConfig、.fullMixedConfig。
+/// 五类字符池含英文大小写、数字、简体汉字和繁体汉字。此例精确选三类。
+captchaView.config = JobsSwiftGraphicCaptchaConfig(length: 4,
+                                                   caseSensitive: true,
+                                                   characterUnits: [.uppercaseLetter, .simplifiedChinese, .traditionalChinese],
+                                                   mixedGroupCount: 3)
+/// 手动换一张时调用 captchaView.refreshCaptcha()。
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>28505A5A-008A-4365-8A08-CF9DF27C7771</string>
 	<key>IDECodeSnippetLanguage</key>

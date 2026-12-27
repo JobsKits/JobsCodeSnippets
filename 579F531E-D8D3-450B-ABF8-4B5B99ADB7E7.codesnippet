@@ -9,7 +9,12 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>#import &lt;JobsIconfont/JobsIconfontHeader.h&gt;
+	<string>/// 同名 .h
+#if __has_include(&lt;JobsIconfont/JobsIconfontHeader.h&gt;)
+#import &lt;JobsIconfont/JobsIconfontHeader.h&gt;
+#else
+#import "JobsIconfont.h"
+#endif
 
 /// 远程图片：业务只传语义资源；框架立即给占位图、自动缓存并处理错误兜底
 [self.iconView byJobsIconfontAsset:JobsIconfontRemoteAssetLogo
@@ -17,12 +22,15 @@
                       forceRefresh:NO
                         completion:^(JobsIconfontLoadResult *result) {
     switch (result.stage) {
+        /// 本地占位
         case JobsIconfontLoadStagePlaceholder:
             JobsLog(@"已显示本地占位图");
             break;
+        /// 加载完成
         case JobsIconfontLoadStageSuccess:
             JobsLog(@"%@｜%@", result.loaderName, result.isCacheHit ? @"缓存命中" : @"网络返回");
             break;
+        /// 加载失败
         case JobsIconfontLoadStageFailure:
             JobsLog(@"远程加载失败，继续显示框架兜底图：%@", result.error);
             break;
@@ -36,7 +44,7 @@
 
 /// 普通文字字体：框架内部通过 CoreText 动态注册
 self.titleLabel.byText(@"阿里妈妈·智造字");
-[self.titleLabel byJobsIconfontTextSize:JobsWidth(32)];
+self.titleLabel.byJobsIconfontTextSize(JobsWidth(32));
 
 /// 输出 UIImage，适用于导航项、列表图标和按钮
 UIImage *glyphImage = [JobsIconfontManager.shared iconImageForGlyph:JobsIconfontGlyphComponent
@@ -50,12 +58,12 @@ UIImage *glyphImage = [JobsIconfontManager.shared iconImageForGlyph:JobsIconfont
                             forState:UIControlStateNormal];
 
 /// 复用单元格回收时取消旧任务
-[self.iconView byCancelJobsIconfontLoad];
+/// self.iconView.byCancelJobsIconfontLoad();
 
 /// 清理内存与磁盘缓存后回到主线程
-[JobsIconfontManager.shared clearImageCache:^{
-    JobsLog(@"JobsIconfont 图片缓存已清理");
-}];</string>
+/// JobsIconfontManager.shared.clearImageCache(^{
+///     JobsLog(@"JobsIconfont 图片缓存已清理");
+/// });</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>579F531E-D8D3-450B-ABF8-4B5B99ADB7E7</string>
 	<key>IDECodeSnippetLanguage</key>

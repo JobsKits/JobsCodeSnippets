@@ -9,15 +9,18 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftNumberStepper
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import JobsSwiftNumberStepper  // 数字步进器
 
-private lazy var numberStepper: JobsSwiftNumberStepper = {
-    JobsSwiftNumberStepper()
-        .configure(value: 4, minimumValue: 4, maximumValue: 8)
-        .onJobsChange { (stepper: JobsSwiftNumberStepper) in
-            print("当前值：\(stepper.value)")
-        }
-}()</string>
+private lazy var numberStepper: JobsSwiftNumberStepper = JobsSwiftNumberStepper()
+    .configure(value: 4,
+               minimumValue: 4,
+               maximumValue: 8)
+    .onJobsChange { (stepper: JobsSwiftNumberStepper) in
+        print("当前值：\(stepper.value)")
+    }
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>7993CF93-0B6A-49DB-ACB4-678C00AA524C</string>
 	<key>IDECodeSnippetLanguage</key>

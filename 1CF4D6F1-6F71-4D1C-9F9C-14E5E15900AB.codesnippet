@@ -12,37 +12,38 @@
     if(!_idTypeTextField){
         _idTypeTextField = jobsMakeTextField(^(__kindof UITextField * _Nullable textField) {
             textField.byDelegate(self)
-                .bySecureTextEntry(NO) // 设置密文输入
-                .byClearButtonMode(UITextFieldViewModeNever) // 设置清除按钮
-                .byLeftViewMode(UITextFieldViewModeNever) // 设置 Left View Mode
-                .byRightViewMode(UITextFieldViewModeNever) // 设置 Right View Mode
-                .byText(@"") // 设置文本
-                .byFont(pingFangHKRegular(JobsWidth(14))) // 设置字体
-                .byTextCor(JobsBlackColor) // 设置文字颜色
-                .byPlaceholder(@"ID Type".tr) // 设置占位文字
-                .byPlaceholderColor(JobsGrayColor) // 设置占位颜色
-                .byPlaceholderFont(pingFangHKRegular(JobsWidth(14))); // 设置占位字体
+                .bySecureTextEntry(NO)
+                .byClearButtonMode(UITextFieldViewModeNever)
+                .byLeftViewMode(UITextFieldViewModeNever)
+                .byRightViewMode(UITextFieldViewModeNever)
+                .byText(@"")
+                .byFont(pingFangHKRegular(JobsWidth(14)))
+                .byTextCor(JobsLabelColor)
+                .byPlaceholder(@"ID Type".jobsTr())
+                .byPlaceholderColor(JobsSecondaryLabelColor)
+                .byPlaceholderFont(pingFangHKRegular(JobsWidth(14)));
         })
-        .setLayerBy(jobsMakeLocationModel(^(__kindof JobsLocationModel * _Nullable data) { // 设置图层
+        .setLayerBy(jobsMakeLocationModel(^(__kindof JobsLocationModel * _Nullable data) {
             data
-                .byLayerCor(JobsCor(@"#DEDEDE"))
+                .byLayerCor(@"#DEDEDE".cor)
                 .byJobsWidth(1)
                 .byCornerRadiusValue(JobsWidth(32 / 2));
         }))
-        .addOn(self.scrollView) // 加入父视图
-        .byAdd(^(MASConstraintMaker *make) { // 部署约束
-            @jobs_strongify(self)
-            /// TODO
+        .addOn(self.scrollView)
+        .byAdd(^(MASConstraintMaker *make) {
+            make.left.mas_equalTo(JobsWidth(16));
+            make.right.mas_equalTo(-JobsWidth(16));
+            make.top.mas_equalTo(JobsWidth(16));
+            make.height.mas_equalTo(JobsWidth(44));
         });
-    }
-    return _idTypeTextField;
+    };return _idTypeTextField;
 }</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>1CF4D6F1-6F71-4D1C-9F9C-14E5E15900AB</string>
 	<key>IDECodeSnippetLanguage</key>
 	<string>Xcode.SourceCodeLanguage.Objective-C</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>创建UITextField相关子类</string>
+	<string>UITextField 代理、占位文案及 Masonry 约束</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@输入框.UITextField</string>
 	<key>IDECodeSnippetUserSnippet</key>

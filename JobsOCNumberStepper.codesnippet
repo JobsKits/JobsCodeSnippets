@@ -9,14 +9,21 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>#import &lt;JobsOCNumberStepper/JobsOCNumberStepperHeader.h&gt;
+	<string>/// 同名 .h
+#if __has_include(&lt;JobsOCNumberStepper/JobsOCNumberStepperHeader.h&gt;)
+#import &lt;JobsOCNumberStepper/JobsOCNumberStepperHeader.h&gt;
+#else
+#import "JobsOCNumberStepper.h"
+#endif
 
-JobsOCNumberStepper *numberStepper = JobsOCNumberStepper.new;
-[numberStepper configureWithValue:4
+/// Prop_strong()JobsOCNumberStepper *numberStepper;
+/// 在宿主初始化时只配置一次，避免重复添加事件。
+_numberStepper = JobsOCNumberStepper.new;
+[_numberStepper configureWithValue:4
                      minimumValue:@4
                      maximumValue:@8
                          stepValue:1];
-numberStepper.onJobsChange(^(__kindof UIControl * _Nullable control) {
+_numberStepper.onJobsChange(^(__kindof UIControl * _Nullable control) {
     JobsOCNumberStepper *stepper = (JobsOCNumberStepper *)control;
     JobsLog(@"当前值：%ld",(long)stepper.value);
 });</string>

@@ -8,33 +8,29 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>self.addGesture([jobsMakeTapGesture(^(UITapGestureRecognizer * _Nullable gesture) {
-    ///  这里写手势的配置
-}) gestureActionBy:^{
-    /// 这里写手势的触发
-}]);
+	<string>/// 不需要手势参数时用 gestureActionBy，需要当前手势时用 GestureActionBy。
+self.byUserInteractionEnabled(YES)
+    .addGesture(jobsMakeTapGesture(^(UITapGestureRecognizer *gesture) {
+        gesture.byNumberOfTapsRequired(1);
+    }).gestureActionBy(^{
+        &lt;#处理单击#&gt;
+    }));
 
-self.addGesture([jobsMakeTapGesture(^(UITapGestureRecognizer * _Nullable gesture) {
-    ///  这里写手势的配置
-}) GestureActionBy:^(__kindof UIGestureRecognizer * _Nullable gesture) {
-    /// 这里写手势的触发
-}]);
-
-imageView
-    .byUserInteractionEnabled(YES)
-    .addGesture([jobsMakeTapGesture(^(UITapGestureRecognizer * _Nullable gesture) {
-        gesture
-            .byNumberOfTouchesRequired(1)
+imageView.byUserInteractionEnabled(YES)
+    .addGesture(jobsMakeTapGesture(^(UITapGestureRecognizer *gesture) {
+        gesture.byNumberOfTouchesRequired(1)
             .byNumberOfTapsRequired(1);
-    }) gestureActionBy:^{
-        content.pasteboard();
-    }]);</string>
+    }).GestureActionBy(^(UIGestureRecognizer *gesture) {
+        if (gesture.state == UIGestureRecognizerStateRecognized) {
+            content.pasteboard();
+        }
+    }));</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>DC4EC5FC-961C-4DDB-8BE4-5F638C959551</string>
 	<key>IDECodeSnippetLanguage</key>
-	<string>Xcode.SourceCodeLanguage.Objective-C-Plus-Plus</string>
+	<string>Xcode.SourceCodeLanguage.Objective-C</string>
 	<key>IDECodeSnippetSummary</key>
-	<string/>
+	<string>点按手势的无参和有参 Block 入口</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@手势@推荐📱👋</string>
 	<key>IDECodeSnippetUserSnippet</key>

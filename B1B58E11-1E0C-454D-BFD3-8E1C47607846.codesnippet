@@ -3,172 +3,95 @@
 <plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
-	<string></string>
+	<string>JobsSwiftCountdown</string>
 	<key>IDECodeSnippetCompletionScopes</key>
 	<array>
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftBaseDefines
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import JobsByUIKit           // UIKit 控件与布局
+// import JobsCountdownButton   // 按钮计时
+// import JobsSwiftBaseDefines  // 基础常量、样式与主线程调度
 
-/// 是否正在倒计时这个状态除了本页使用以外，也要防止App闪退，所以需要实时记录在UserDefaults
-/// 倒计时剩余的时间，也需要用UserDefaults进行存取，防止App闪退
-/// 只有倒计时正在进行中的状态时，有剩余的时间（数据来源：UserDefaults存取，如果为0，则用默认值）
-private let countdownTimeKey = "com.BSports.countdownTimeKey"
-private let isCountdownTimeKey = "com.BSports.isCountdownTimeKey"
+/// 方案一，JobsByUIKit。持久化截止时间以便页面重进时计算剩余秒数。
+private let countdownTimeKey = "&lt;#按账号和业务区分的倒计时键#&gt;"
+private let defaultCountdownTime = 60
 
-private let defaultCountdownTime = 15 * 60
-/// 为真则正在跑计时器
-var isCountdownTime: Bool {
-    get {
-        UserDefaults.standard.bool(forKey: isCountdownTimeKey)
+private var countdownTime: Int {
+    guard let deadline = UserDefaults.standard.object(forKey: countdownTimeKey) as? Date else {
+        return 0
     }
-    set {
-        UserDefaults.standard.set(newValue, forKey: isCountdownTimeKey)
-    }
+    return max(0,
+               Int(ceil(deadline.timeIntervalSinceNow)))
 }
 
-var countdownTime: Int {
-    get {
-        // 不在倒计时，直接返回默认值
-        guard isCountdownTime else {
-            return defaultCountdownTime
-        }
-        let value = UserDefaults.standard.integer(forKey: countdownTimeKey)
-        // 如果 UserDefaults 里是 0，说明异常或未存储，用默认值
-        return value &gt; 0 ? value : defaultCountdownTime
-    }
-    set {
-        UserDefaults.standard.set(newValue, forKey: countdownTimeKey)
-    }
-}
-// MARK: 方案 1
-import JobsByUIKit
-private lazy var countdownButton: UIButton = {
-    UIButton.sys()
-        /// 普通@点按事件触发
-        .onTap { [weak self] sender in // 绑定点按事件
-            guard let self else { return }
-            self.点击事件()
-        }
-        .onCountdownTick { [weak self] btn, remain, total, kind in // 绑定事件
-            guard let self else { return }
-            /// 正在倒计时
-            isCountdownTime = YES
-        }
-        .onCountdownFinish { [unowned self] _, kind in // 绑定事件
-            print("✅ [\(kind.displayName)] 倒计时完成")
-            isCountdownTime = NO
-        }
-        /// 加载到目标视图上，并第一次配置新约束
-        .byAddTo(view) {[unowned self] make in // 加入父视图并部署约束
-            if view.jobs_hasVisibleTopBar() {
-                make.top.equalTo(self.gk_navigationBar.snp.bottom).offset(10)
-                make.left.right.bottom.equalToSuperview()
-            } else {
-                make.edges.equalToSuperview()
-            }
-         }
-        ///（并未加载到目标视图上）第一次部署新约束
-        .byMakeConstraints { [unowned self] make in // 部署约束
-            make.width.height.equalTo(AD(76))
-        }
-        /// 只修改某一条约束，其余约束不动
-        .byUpdateConstraints { [unowned self] make in // 更新约束
-            make.top.equalToSuperview().inset(8.h)
-        }
-        /// 清除以前的全部的旧约束，用目前最新的
-        .byRemakeConstraints { [unowned self] make in // 重建约束
-            make.top.equalTo(wrapperImgView.snp.bottom).offset(20.h)
-            make.left.equalTo(scrollView.frameLayoutGuide.snp.left).offset(20.w)
-            make.right.equalTo(scrollView.frameLayoutGuide.snp.right).inset(20.w)
-            make.height.equalTo(180.h)
-        }
-}()
-/// 启动倒计时
-private func countDown () {
-    guard isCountdownTime else {
-        countdownButton.startTimer(
-            total: 60,
-            interval: 1,
-            kind: nil) { [weak self] btn in
-                guard let self else { return }
-                isCountdownTime = YES
-                                /// TODO
-            }
+private lazy var countdownButton: UIButton = UIButton.sys()
+    .byTitle("获取验证码")
+    .onTap { [weak self] _ in
+        guard let self, self.countdownTime == 0 else {
             return
+        }
+        /// 接入真实业务时，收到发送成功回调后再开始。
+        self.startCountdown()
     }
+    /// 显式接管运行态，避免使用默认状态回调时允许连续点击。
+    .onTimerStateChange { button, _, state in
+        button.byEnabled(state == .idle || state == .stopped)
+    }
+    .onCountdownTick { button, remaining, _, _ in
+        button.byTitle("\(remaining) 秒后重试",
+                       for: .disabled)
+    }
+    .onCountdownFinish { [weak self] button, _ in
+        guard let self else {
+            return
+        }
+        UserDefaults.standard.removeObject(forKey: self.countdownTimeKey)
+        button.byTitle("重新获取")
+    }
+
+private func startCountdown() {
+    UserDefaults.standard.set(Date().addingTimeInterval(TimeInterval(defaultCountdownTime)),
+                              forKey: countdownTimeKey)
+    restoreCountdown()
 }
-// MARK: 方案 2
-import JobsCountdownButton
-private lazy var countdownButton: UIButton = {
-    UIButton.custom()
-        /// 倒计时按钮核心配置
-        .byCountdown { cfg in // 设置 Countdown
-            cfg.mode = .down(from: 12)
-            cfg.clickableWhileRunning = true
-            cfg.onTapWhileRunning = { btn, _ in
-                "运行中被点击！".toast
-            }
-            cfg.renderConfiguration = { sec, base in
-                return base.byTitle("可点 \(sec)s")
-            }
-        }
-        /// 把「点击按钮」和「启动倒计时」自动绑定起来
-        //.byCountdownOnTapAuto()
-        .onTap { [weak self] sender in // 绑定点按事件
-            guard let self = self,
-                  let ctrl = sender.jobsCountdownController
-            else { return }
 
-            if ctrl.isRunning {
-                // 正在跑
-                if ctrl.config.clickableWhileRunning {
-                    ctrl.config.onTapWhileRunning?(sender, ctrl.config)
-                } else {
-                    // 不可点就直接吞掉点击
-                }
-            } else {
-                // 未运行 -&gt; 开始
-                ctrl.start()
-            }
-        }
-        /// 加载到目标视图上，并第一次配置新约束
-        .byAddTo(view) {[unowned self] make in // 加入父视图并部署约束
-            if view.jobs_hasVisibleTopBar() {
-                make.top.equalTo(self.gk_navigationBar.snp.bottom).offset(10)
-                make.left.right.bottom.equalToSuperview()
-            } else {
-                make.edges.equalToSuperview()
-            }
-         }
-        ///（并未加载到目标视图上）第一次部署新约束
-        .byMakeConstraints { [unowned self] make in // 部署约束
-            make.width.height.equalTo(AD(76))
-        }
-        /// 只修改某一条约束，其余约束不动
-        .byUpdateConstraints { [unowned self] make in // 更新约束
-            make.top.equalToSuperview().inset(8.h)
-        }
-        /// 清除以前的全部的旧约束，用目前最新的
-        .byRemakeConstraints { [unowned self] make in // 重建约束
-            make.top.equalTo(wrapperImgView.snp.bottom).offset(20.h)
-            make.left.equalTo(scrollView.frameLayoutGuide.snp.left).offset(20.w)
-            make.right.equalTo(scrollView.frameLayoutGuide.snp.right).inset(20.w)
-            make.height.equalTo(180.h)
-        }
-        .byBorderColor(JobsCor.cyan) // 设置边框颜色
-        .byBorderWidth(0.5) // 设置边框宽度
-        .byMasksToBounds(YES) // 设置图层裁剪
-        .byClipsToBounds(YES) // 设置裁剪
-        /// 切角@平面四个角全切
-        .byCornerRadius(8.h) // 设置圆角
-        /// 切角@切固定角，iOS11及其以后可用。需要再配合layer.cornerRadius以生效
-        .byMaskedCorners([.layerMinXMinYCorner, .layerMaxXMinYCorner]) // 设置 Masked Corners
-        /// 切角@切固定角，兼容旧版本iOS系统
-        .byCornerRaduis(corner: [.bottomLeft, .bottomRight], raduis: 4) // 设置 Corner Raduis
-}()
+/// 页面重新出现或应用回到前台时调用。多个按钮实例请使用各自的业务键。
+private func restoreCountdown() {
+    let remaining = countdownTime
+    guard remaining &gt; 0 else {
+        UserDefaults.standard.removeObject(forKey: countdownTimeKey)
+        countdownButton.stopTimer()
+            .byEnabled(true)
+        return
+    }
+    countdownButton.startTimer(total: remaining,
+                               interval: 1,
+                               kind: .gcd)
+        .byTitle("\(remaining) 秒后重试",
+                 for: .disabled)
+}
 
+/// 方案二，JobsCountdownButton。byCountdown 只配置，自动点按或手动启动二选一。
+private lazy var interactiveCountdownButton = UIButton.custom()
+    .byTitle("开始计时")
+    .byCountdown { config in
+        config.mode = .down(from: 12)
+        config.interval = 1
+        config.clickableWhileRunning = true
+        config.onTapWhileRunning = { _, _ in
+            print("运行中点按")
+        }
+        config.renderConfiguration = { seconds, base in
+            return base.byTitle("剩余 \(seconds) 秒")
+        }
+    }
+    .byCountdownOnTapAuto()
+
+/// 手动控制使用 countdownStart()、countdownStop(resetUI:) 和 countdownRestart()。
+/// 通过 isCountingDown 判断运行状态。
 </string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>B1B58E11-1E0C-454D-BFD3-8E1C47607846</string>
@@ -177,7 +100,7 @@ private lazy var countdownButton: UIButton = {
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>倒计时监控逻辑 ➤ 计算属性 + UserDefaults存取 </string>
+	<string>按截止时间恢复按钮倒计时，以及 JobsCountdownButton 可交互方案。</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@按钮（倒计时）❤️</string>
 	<key>IDECodeSnippetUserSnippet</key>

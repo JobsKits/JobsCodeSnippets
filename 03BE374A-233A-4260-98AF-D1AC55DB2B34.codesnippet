@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version='1.0'>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>Jobs@VCBg</string>
@@ -8,17 +9,18 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>bgImageView().byImage(&quot;唐老鸭&quot;.img)
+	<string>/// 方法内展开。按需将以下导入放到文件顶部。
+// import JobsByUIKit     // UIKit 控件与布局
+// import JobsImageTools  // 图片加载策略
 
-jobsRunOnMain { [weak self] in
-    guard let self else { return }
-    self.bgImageView().byImage(await &quot;https://picsum.photos/400/300&quot;.kfLoadImage(fallbackImage: &quot;唐老鸭&quot;.img))
-}
-
-jobsRunOnMain {
-    guard let self else { return }
-    self.bgImageView().byImage(await &quot;https://picsum.photos/400/300&quot;.sdLoadImage(fallbackImage: &quot;唐老鸭&quot;.img))
-}</string>
+/// 背景视图复用同一实例。仅用本地图时保留 byImage 即可。
+let placeholder = "唐老鸭".img
+bgImageView().byImage(placeholder)
+    .jobs_setImage("&lt;#背景图 URL#&gt;",
+                   fallback: placeholder,
+                   shimmerConfig: nil,
+                   preferredLoader: .kingfisher) // 也可选 .sdwebimage 或 .automatic
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>03BE374A-233A-4260-98AF-D1AC55DB2B34</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -26,7 +28,7 @@ jobsRunOnMain {
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>当前是控制器</string>
+	<string>控制器背景图复用、网络加载与本地图片兜底。</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@控制器添加背景图</string>
 	<key>IDECodeSnippetUserSnippet</key>

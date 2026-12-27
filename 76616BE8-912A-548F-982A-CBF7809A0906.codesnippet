@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftEmpty</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>ClassImplementation</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import SnapKit        // 约束布局
+// import JobsByUIKit    // UIKit 控件与布局
+// import JobsEmptyView  // 自定义空态
+
+/// 两种空态按需选一。数据源就绪后调用，重载数据时同步评估。
+private func configureEmptyButton(
+    on list: UIScrollView,
+    retry: @escaping () -&gt; Void
+) {
+    list.byEmptyButtonProvider {
+        JobsEmptyAuto.Config.defaultProvider()
+            .byTitle("暂无数据")
+            .bySubTitle("点按重新加载")
+            .onTap { _ in
+                retry()
+            }
+    }
+        .byEmptyButtonLayout { _, make, host in
+            make.center.equalTo(host)
+            make.width.lessThanOrEqualTo(host).multipliedBy(0.9)
+        }
+        .byReloadEmptyViewAuto()
+}
+
+private func configureEmptyView(
+    on list: UIScrollView,
+    retry: @escaping () -&gt; Void
+) {
+    list.byEmptyViewProvider {
+        JobsEmptyView().byOnTapRetry {
+            retry()
+        }
+    }
+        .byEmptyViewLayout { _, make, host in
+            make.center.equalTo(host)
+            make.width.lessThanOrEqualTo(host).multipliedBy(0.9)
+        }
+        .byReloadEmptyViewAuto()
+}
+/// 调用方传入的 retry 闭包按需弱捕获宿主，避免列表持有页面。
+</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>76616BE8-912A-548F-982A-CBF7809A0906</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>默认重试按钮和自定义占位视图二选一，自动评估数据源。</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>Swift@列表空态</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

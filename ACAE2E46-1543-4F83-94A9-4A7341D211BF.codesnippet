@@ -11,14 +11,18 @@
 	<key>IDECodeSnippetContents</key>
 	<string>-(void)&lt;#fixedSelector#&gt;:(id _Nullable)value{
     jobsByIDBlock action = ((jobsByIDBlock (*)(__typeof__(self), SEL))JobsBlockInstanceMethodIMP(&lt;#DefiningClass#&gt;.class, @selector(&lt;#jobsBlockFacade#&gt;)))(self, @selector(&lt;#jobsBlockFacade#&gt;));
-    if (action) action(value);
+    if (action) {
+        action(value);
+    }
 }
 
 -(jobsByIDBlock _Nonnull)&lt;#jobsBlockFacade#&gt;{
     @jobs_weakify(self)
     return ^(id _Nullable value) {
         @jobs_strongify(self)
-        if (!self) return;
+        if (!self) {
+            return;
+        }
         &lt;#OriginalMethodBody#&gt;
     };
 }</string>

@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version='1.0'>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>Gesture</string>
@@ -8,131 +9,96 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsByUIKit
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import JobsByUIKit  // UIKit 控件与布局
 
-UIView.jobsMake { _ in }.addTapAction { [weak self] (iv: UIView) in
-    /// TODO
+/// 两种写法任选。手势挂到实际视图，多个识别器需要按交互设置失败依赖。
+private func bindGestures(to target: UIView) {
+    let doubleTap = UITapGestureRecognizer.byConfig { gesture in
+        print("双击 \(String(describing: gesture.view))")
+    }
+    .byTaps(2)
+    .byTouches(1)
+    .byCancelsTouchesInView(true)
+    .byEnabled(true)
+    .byName("doubleTap")
+    let press = UILongPressGestureRecognizer.byConfig { gesture in
+        if gesture.state == .began {
+            print("长按")
+        }
+    }
+    .byMinDuration(0.8)
+    .byMovement(12)
+    .byTouches(1)
+    let pan = UIPanGestureRecognizer.byConfig { gesture in
+        guard let pan = gesture as? UIPanGestureRecognizer else {
+            return
+        }
+        print(pan.translation(in: pan.view))
+    }
+    .byMinTouches(1)
+    .byMaxTouches(2)
+    let pinch = UIPinchGestureRecognizer.byConfig { _ in }
+        .byScale(1)
+        .byOnScaleChange { _, scale in
+            print(scale)
+        }
+    let rotation = UIRotationGestureRecognizer.byConfig { _ in }
+        .byRotation(0)
+        .byOnRotationChange { _, radians in
+            print(radians)
+        }
+    target.byUserInteractionEnabled(true)
+        .jobs_addGestureRetView(doubleTap)
+        .jobs_addGestureRetView(press)
+        .jobs_addGestureRetView(pan)
+        .jobs_addGestureRetView(pinch)
+        .jobs_addGestureRetView(rotation)
 }
-// MARK: - 点击 Tap
-UIView.jobsMake { _ in }.jobs_addGesture(
-    UITapGestureRecognizer
-        .byConfig { gr in // 配置对象
-            print(&quot;Tap 触发 on: \(String(describing: gr.view))&quot;)
+
+private func bindGestureActions(to target: UIView) {
+    target.byUserInteractionEnabled(true)
+        .addTapAction { (view: UIView) in
+            print(view)
         }
-        .byTaps(2)                       // 双击
-        .byTouches(1)                    // 单指
-        .byCancelsTouchesInView(true) // 设置 Cancels Touches In View
-        .byEnabled(true) // 设置可用
-        .byName(&quot;customTap&quot;) // 设置 Name
-)
-// MARK: - 长按 LongPress
-UIView.jobsMake { _ in }.addGestureRecognizer(
-    UILongPressGestureRecognizer
-        .byConfig { gr in // 配置对象
-            if gr.state == .began {
-                print(&quot;长按开始&quot;)
-            } else if gr.state == .ended {
-                print(&quot;长按结束&quot;)
+        .addLongPressAction { gesture in
+            if gesture.state == .began {
+                print("长按开始")
             }
         }
-        .byMinDuration(0.8)              // 最小按压时长
-        .byMovement(12)                  // 允许移动距离
-        .byTouches(1)                    // 单指
-)
-// MARK: - 拖拽 Pan
-UIView.jobsMake { _ in }.jobs_addGesture(
-    UIPanGestureRecognizer
-        .byConfig { gr in // 配置对象
-            let p = (gr as! UIPanGestureRecognizer).translation(in: gr.view)
-            if gr.state == .changed {
-                print(&quot;拖拽中: \(p)&quot;)
-            } else if gr.state == .ended {
-                print(&quot;拖拽结束&quot;)
+        .addSwipeAction(direction: .left) { _ in
+            print("左滑")
+        }
+        .addSwipeActionAppend(direction: .right) { _ in
+            print("右滑")
+        }
+        .addSwipeActionAppend(direction: .up) { _ in
+            print("上滑")
+        }
+        .addSwipeActionAppend(direction: .down) { _ in
+            print("下滑")
+        }
+        .addPanAction { gesture in
+            guard let pan = gesture as? UIPanGestureRecognizer else {
+                return
             }
+            print(pan.translation(in: pan.view))
         }
-        .byMinTouches(1) // 设置 Min Touches
-        .byMaxTouches(2) // 设置 Max Touches
-        .byCancelsTouchesInView(true) // 设置 Cancels Touches In View
-)
-// MARK: - 轻扫 Swipe（单方向）
-UIView.jobsMake { _ in }.jobs_addGesture(
-    UISwipeGestureRecognizer
-        .byConfig { _ in // 配置对象
-            print(&quot;👉 右滑触发&quot;)
+        .addPinchAction { gesture in
+            print((gesture as? UIPinchGestureRecognizer)?.scale as Any)
         }
-        .byDirection(.right) // 设置 Direction
-        .byTouches(1) // 设置 Touches
-)
-// MARK: - 轻扫 Swipe（多方向）
-let swipeContainer = UIView.jobsMake { _ in }
-swipeContainer.jobs_addGesture(
-    UISwipeGestureRecognizer
-        .byConfig { _ in print(&quot;← 左滑&quot;) } // 配置对象
-        .byDirection(.left) // 设置 Direction
-)
-swipeContainer.jobs_addGesture(
-    UISwipeGestureRecognizer
-        .byConfig { _ in print(&quot;→ 右滑&quot;) } // 配置对象
-        .byDirection(.right) // 设置 Direction
-)
-swipeContainer.jobs_addGesture(
-    UISwipeGestureRecognizer
-        .byConfig { _ in print(&quot;↑ 上滑&quot;) } // 配置对象
-        .byDirection(.up) // 设置 Direction
-)
-swipeContainer.jobs_addGesture(
-    UISwipeGestureRecognizer
-        .byConfig { _ in print(&quot;↓ 下滑&quot;) } // 配置对象
-        .byDirection(.down) // 设置 Direction
-)
-// MARK: - 捏合 Pinch
-UIView.jobsMake { _ in }.jobs_addGesture(
-    UIPinchGestureRecognizer
-        .byConfig { _ in } // 配置对象
-        .byOnScaleChange { gr, scale in // 设置 On Scale Change
-            if gr.state == .changed {
-                print(&quot;缩放比例: \(scale)&quot;)
-            }
+        .addRotationAction { gesture in
+            print((gesture as? UIRotationGestureRecognizer)?.rotation as Any)
         }
-        .byScale(1.0) // 设置 Scale
-)
-// MARK: - 旋转 Rotate
-UIView.jobsMake { _ in }.jobs_addGesture(
-    UIRotationGestureRecognizer
-        .byConfig { _ in } // 配置对象
-        .byOnRotationChange { gr, r in // 设置 On Rotation Change
-            if gr.state == .changed {
-                print(&quot;旋转角度(弧度): \(r)&quot;)
-            }
-        }
-        .byRotation(0) // 设置 Rotation
-)
-// MARK: - 直接设置手势（已锚定视图）
-let views = UIView.jobsMake { _ in }
-    .addTapAction { gr in // 配置链式能力
-        print(&quot;点击 \(gr.view!)&quot;)
-    }
-    .addLongPressAction { gr in // 配置链式能力
-        if gr.state == .began { print(&quot;长按开始&quot;) }
-    }
-    .addPanAction { gr in // 配置链式能力
-        let p = (gr as! UIPanGestureRecognizer).translation(in: gr.view)
-        print(&quot;拖拽中: \(p)&quot;)
-    }
-    .addPinchAction { gr in // 配置链式能力
-        let scale = (gr as! UIPinchGestureRecognizer).scale
-        print(&quot;缩放比例：\(scale)&quot;)
-    }
-    .addRotationAction { gr in // 配置链式能力
-        let rotation = (gr as! UIRotationGestureRecognizer).rotation
-        print(&quot;旋转角度：\(rotation)&quot;)
-    }</string>
+}
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>8A60467C-E0E9-407D-A3FD-F856260C77A8</string>
 	<key>IDECodeSnippetLanguage</key>
 	<string>Xcode.SourceCodeLanguage.Swift</string>
 	<key>IDECodeSnippetSummary</key>
-	<string/>
+	<string></string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@手势👋</string>
 	<key>IDECodeSnippetUserSnippet</key>

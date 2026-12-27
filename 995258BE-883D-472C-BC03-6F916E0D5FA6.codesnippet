@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsPushKit</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>/// 在 @MainActor 宿主类型内展开。传入已绑定通话动作的同一个 JobsCallCenter。
+// import Foundation
+// import JobsCallKit // 系统来电与 VoIP 推送
+
+/// 签名真机启动时调用。校验只读本地状态，回调引用宿主时使用 [weak self]。
+/// updateBinding 收到 nil 时撤销原设备绑定，不记录令牌。
+private func startVoIP(
+    on center: JobsCallCenter,
+    belongsToCurrentSession: @escaping ([AnyHashable: Any]) -&gt; Bool,
+    updateBinding: @escaping (Data?) -&gt; Void
+) {
+    center.byDecodePush { payload in
+        guard belongsToCurrentSession(payload),
+              let raw = payload["callId"] as? String,
+              let id = UUID(uuidString: raw),
+              let expiry = payload["expiresAt"] as? NSNumber,
+              expiry.doubleValue &gt; Date().timeIntervalSince1970 else {
+            return nil
+        }
+        /// JobsIM 使用 mode，本机 Demo 使用 hasVideo。其他协议按宿主合同替换。
+        let video: Bool
+        if let mode = payload["mode"] {
+            guard let value = mode as? String, value == "audio" || value == "video" else {
+                return nil
+            }
+            video = value == "video"
+        } else if let hasVideo = payload["hasVideo"] as? Bool {
+            video = hasVideo
+        } else {
+            return nil
+        }
+        return JobsIncomingCall(id: id,
+                                name: Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "VoIP",
+                                video: video)
+    }
+    .byOnToken(updateBinding)
+    .startVoIP()
+}
+
+/// 彻底停用来电时调用。先撤销原账号在服务端的绑定，再释放通话。
+private func stopVoIP(on center: JobsCallCenter) {
+    center.stopVoIP()
+        .endAll()
+}
+</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>995258BE-883D-472C-BC03-6F916E0D5FA6</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetPlatformFamily</key>
+	<string>iphoneos</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>iOS VoIP 推送 · 使用 JobsCallKit 已绑定的中心，同步解码、令牌绑定和停用。</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>Swift@JobsPushKit</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

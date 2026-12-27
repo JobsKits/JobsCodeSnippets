@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsOCSkeleton</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>/// 同名 .h
+#if __has_include(&lt;JobsOCSkeletonView/JobsOCSkeletonView.h&gt;)
+#import &lt;JobsOCSkeletonView/JobsOCSkeletonView.h&gt;
+#else
+#import "JobsOCSkeletonView.h"
+#endif
+
+/// 在自定义 Cell 中按加载状态切换，复用前结束动画。
+-(jobsByBOOLBlock _Nonnull)showLoadingSkeleton{
+    @jobs_weakify(self)
+    return ^(BOOL loading) {
+        @jobs_strongify(self)
+        if (!self) {
+            return;
+        }
+        if (!loading) {
+            self.avatarImageView.jobs_stopSkeleton();
+            self.titleLab.jobs_stopSkeleton();
+            return;
+        }
+        JobsOCSkeletonConfig *config = JobsOCSkeletonConfig.shimmerConfig();
+        config.byAnimationDuration(1.2);
+        self.titleLab.byText(@"")
+            .bySkeletonable(YES);
+        self.avatarImageView.byImage(nil)
+            .bySkeletonable(YES);
+        self.avatarImageView.jobs_startSkeletonWithConfig(config);
+        self.titleLab.jobs_startSkeletonWithConfig(config);
+    };
+}
+
+/// 开始请求时 self.showLoadingSkeleton(YES)。
+/// 成功、失败或复用时 self.showLoadingSkeleton(NO)，再填入真实内容。
+/// 容器尺寸变化时对已有骨架调用 jobs_updateSkeletonLayout()。</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>48B3A0BF-5AAC-4A02-9F6F-214D5624B87F</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Objective-C</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>JobsOCSkeletonView 骨架启用、开始、停止与复用清理</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>OC@骨架屏加载与复用</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

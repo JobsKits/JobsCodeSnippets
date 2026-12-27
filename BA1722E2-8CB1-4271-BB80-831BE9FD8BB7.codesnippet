@@ -11,15 +11,22 @@
 	<key>IDECodeSnippetVersion</key>
 	<integer>2</integer>
 	<key>IDECodeSnippetContents</key>
-	<string>/// JobsOCExcel：列模型、行模型与 Office 式冻结表头、0...N 行和列
+	<string>/// 同名 .h
+#if __has_include(&lt;JobsOCExcel/JobsOCExcel.h&gt;)
+#import &lt;JobsOCExcel/JobsOCExcel.h&gt;
+#else
+#import "JobsOCExcel.h"
+#endif
+
+/// JobsOCExcel：0 冻结首列、表头和首行，NSNotFound 表示对应方向不冻结
 NSArray&lt;JobsOCExcelColumn *&gt; *columns = @[
     [JobsOCExcelColumn columnWithTitle:@"城市" width:104],
     [JobsOCExcelColumn columnWithTitle:@"一月" width:112],
     [JobsOCExcelColumn columnWithTitle:@"二月" width:112]
 ];
 NSArray&lt;JobsOCExcelRow *&gt; *rows = @[
-    [JobsOCExcelRow rowWithValues:@[@"深圳", @"128", @"146"]],
-    [JobsOCExcelRow rowWithValues:@[@"上海", @"116", @"134"]]
+    JobsOCExcelRow.rowWithValues(@[@"深圳", @"128", @"146"]),
+    JobsOCExcelRow.rowWithValues(@[@"上海", @"116", @"134"])
 ];
 [self.excelView configureWithColumns:columns
                                 rows:rows
@@ -31,8 +38,7 @@ NSArray&lt;JobsOCExcelRow *&gt; *rows = @[
 /// 空态按钮交给宿主重新请求数据。
 self.excelView.byOnReloadRequested(^{
     // 完成请求后调用 configureWithColumns:rows:freezeThroughColumn:freezeThroughRow:style: 替换模型。
-});
-</string>
+});</string>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>JobsOCExcel</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -42,6 +48,6 @@ self.excelView.byOnReloadRequested(^{
 	<key>IDECodeSnippetUserSnippet</key>
 	<true/>
 	<key>IDECodeSnippetSummary</key>
-	<string>JobsOCExcel 列、行与冻结列配置</string>
+	<string>JobsOCExcel 行列模型、冻结表头和首行首列</string>
 </dict>
 </plist>

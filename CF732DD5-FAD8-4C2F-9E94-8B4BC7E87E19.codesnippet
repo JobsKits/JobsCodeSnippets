@@ -9,83 +9,103 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftBaseDefines
-import SnapKit
-import JobsByUIKit
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import SnapKit               // 约束布局
+// import JobsByUIKit           // UIKit 控件与布局
+// import JobsInheritance       // 基础控制器与自定义控件
+// import JobsSwiftBaseDefines  // 基础常量、样式与主线程调度
 
-private lazy var card: UIView = { [unowned self] in
-    UIView()
-        .byBackgroundColor(JobsCor.secondarySystemBackground) // 设置背景色
-        .byCornerRadius(12) // 设置圆角
-        .byClipsToBounds(true) // 裁剪圆角
-        .byAddTo(self.view) { make in // 加入父视图并部署约束
-            make.top.equalTo(self.view.safeAreaLayoutGuide.snp.top).offset(16)
-            make.left.right.equalToSuperview().inset(16)
-            make.height.equalTo(200)
-        }
-}()
+private lazy var card = UIView.jobsMake { _ in }
+    .byThemeBackground(.backgroundSecondary)
+    .byCornerRadius(12)
+    .byClipsToBounds()
+    .byAddTo(view) { [unowned self] make in
+        make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(16)
+        make.left.right.equalToSuperview().inset(16)
+        make.height.equalTo(200)
+    }
 
-private lazy var avatar: UIImageView = { [unowned self] in
-    UIImageView()
-        .byImage("avatar_placeholder".img) // 设置图片
-        .byContentMode(.scaleAspectFill) // 设置填充模式
-        .byCornerRadius(24) // 设置圆角
-        .byClipsToBounds(true) // 裁剪圆角
-        .byAddTo(self.card) { make in // 加入父视图并部署约束
-            make.left.top.equalToSuperview().offset(16)
-            make.size.equalTo(CGSize(width: 48, height: 48))
-        }
-}()
+private lazy var avatar = UIImageView.jobsMake { _ in }
+    .byImage("avatar_placeholder".img)
+    .byContentMode(.scaleAspectFill)
+    .byCornerRadius(24)
+    .byClipsToBounds()
+    .byAddTo(card) { make in
+        make.left.top.equalToSuperview().offset(16)
+        make.width.height.equalTo(48)
+    }
 
-private lazy var titleLab: UILabel = { [unowned self] in
-    UILabel()
-        .byText("标题") // 设置文本
-        .byFont(JobsFont.boldSystemFont(ofSize: 16)) // 设置字体
-        .byTextColor(JobsCor.label) // 设置文字颜色
-        .byNumberOfLines(1) // 设置行数
-        .byAddTo(self.card) { make in // 加入父视图并部署约束
-            make.left.equalTo(self.avatar.snp.right).offset(12)
-            make.centerY.equalTo(self.avatar)
-            make.right.lessThanOrEqualToSuperview().offset(-16)
-        }
-}()
+private lazy var titleLab = UILabel.jobsMake { _ in }
+    .byText("标题")
+    .byFont(JobsFont.boldSystemFont(ofSize: 16))
+    .byThemeTextColor(.textPrimary)
+    .byNumberOfLines(1)
+    .byAddTo(card) { [unowned self] make in
+        make.left.equalTo(avatar.snp.right).offset(12)
+        make.centerY.equalTo(avatar)
+        make.right.lessThanOrEqualToSuperview().inset(16)
+    }
 
-private lazy var actionBtn: UIButton = { [unowned self] in
-    UIButton.custom()
-        .byTitle("确认") // 设置标题
-        .byTitleColor(JobsCor.white) // 设置标题颜色
-        .byTitleFont(JobsFont.boldSystemFont(ofSize: 16)) // 设置标题字体
-        .byBackgroundColor(JobsCor.systemBlue) // 设置背景色
-        .byCornerRadius(8) // 设置圆角
-        .onTap { btn in // 绑定点按事件
-            btn.byToggleSelected()
-        }
-        .byAddTo(self.card) { make in // 加入父视图并部署约束
-            make.left.right.bottom.equalToSuperview().inset(16)
-            make.height.equalTo(44)
-        }
-}()
+private lazy var actionBtn = UIButton.custom()
+    .byTitle("确认")
+    .byThemeTitleColor(.onEmphasizedCard)
+    .byTitleFont(JobsFont.boldSystemFont(ofSize: 16))
+    .byConfiguration { config in
+        config.byCornerStyle(.fixed)
+            .byBackground(UIBackgroundConfiguration.byClear()
+                .byBackgroundColor(JobsThemeCenter.shared.color(.emphasizedCard))
+                .byCornerRadius(8))
+    }
+    .onTap { [weak self] _ in
+        self?.&lt;#确认()#&gt;
+    }
+    .byAddTo(card) { make in
+        make.left.right.bottom.equalToSuperview().inset(16)
+        make.height.equalTo(44)
+    }
 
-private lazy var btnArr: [JobsButton] = [fundsBtn, recordsBtn, rulesBtn, resultsBtn]
-
-func layoutButtons() {
-    btnArr.addDistributeTo(
-        btnBgView.byVisible(true), // 显示并作为承载容器
-        model: SnapDistributeModel(
-            axis: .horizontal, // 设置横向均分
-            fixedItemLength: nil, // 使用均分长度
-            leadSpacing: 12.w, // 设置头部间距
-            tailSpacing: 12.w, // 设置尾部间距
-            makeContainerConstraints: false, // 不额外约束容器
-            top: 12.h, // 设置顶部边距
-            bottom: 12.h, // 设置底部边距
-            left: nil, // 不设置左侧边距
-            right: nil, // 不设置右侧边距
-            crossSize: nil // 不固定交叉轴尺寸
-        )
-    )
+private func showCard() {
+    card.byVisible(YES)
+    avatar.byVisible(YES)
+    titleLab.byVisible(YES)
+    actionBtn.byVisible(YES)
 }
 
+/// 更新已有约束时保留锚点，只变常量。
+private func updateCardHeight(_ height: CGFloat) {
+    card.byUpdateConstraints { make in
+        make.height.equalTo(height)
+    }
+}
+
+/// 锚点、关系等发生变化时重建完整约束。
+private func centerCard() {
+    card.byRemakeConstraints { make in
+        make.centerY.equalToSuperview()
+        make.left.right.equalToSuperview().inset(16)
+        make.height.equalTo(200)
+    }
+}
+
+/// 容器已布局，至少传入两个按钮。每组仅装配一次。
+private func layoutButtons(
+    _ buttons: [JobsButton],
+    in container: UIView
+) {
+    let model = SnapDistributeModel(axis: .horizontal,
+                                    fixedItemLength: nil,
+                                    leadSpacing: 12,
+                                    tailSpacing: 12,
+                                    makeContainerConstraints: false,
+                                    top: 12,
+                                    bottom: 12,
+                                    left: nil,
+                                    right: nil,
+                                    crossSize: nil)
+    buttons.addDistributeTo(container,
+                            model: model)
+}
 </string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>CF732DD5-FAD8-4C2F-9E94-8B4BC7E87E19</string>
@@ -94,7 +114,7 @@ func layoutButtons() {
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string></string>
+	<string>视图装配、更新与重建约束、按钮均分布局。</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@Snapkit</string>
 	<key>IDECodeSnippetUserSnippet</key>

@@ -8,96 +8,84 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>&lt; JXCategoryTitleViewDataSource, JXCategoryViewDelegate, JXPagerViewDelegate &gt;
+	<string>/// 对应「JXCategoryView 下拉 headerView 变大」Demo。
+/// 同名 .h 导入 BaiShaETProjCollectionHeaderView 和 JXCategoryViewWithHeaderViewSubVC。
+/// 控制器遵循 JXPagerViewDelegate、JXCategoryViewDelegate。
+/// Prop_strong()JXPagerView *pagerView;
+/// Prop_strong()JXCategoryTitleView *categoryView;
+/// Prop_strong()BaiShaETProjCollectionHeaderView *collectionHeaderView;
+/// Prop_copy()NSArray&lt;NSString *&gt; *categoryTitles;
+/// 先填入 categoryTitles，再访问 self.pagerView。
 
-/// UI
-Prop_strong()JXCategoryTitleView *categoryView;
-Prop_strong()JXPagerView *pagerView;
-Prop_strong()BaiShaETProjCollectionHeaderView *collectionHeaderView;
-/// Data
-Prop_strong()NSMutableArray &lt;__kindof UIViewController *&gt;*childVCMutArr;
-
-#pragma mark - JXPagerViewDelegate
--(UIView *)tableHeaderViewInPagerView:(JXPagerView *)pagerView {
-    return self.collectionHeaderView;
-}
-
--(NSUInteger)tableHeaderViewHeightInPagerView:(JXPagerView *)pagerView {
-    return JobsNavigationBarAndStatusBarHeight(nil) + [BaiShaETProjCollectionHeaderView viewSizeWithModel:nil].height;
-}
-
--(NSUInteger)heightForPinSectionHeaderInPagerView:(JXPagerView *)pagerView {
-    return listContainerViewDefaultOffset;
-}
-
--(UIView *)viewForPinSectionHeaderInPagerView:(JXPagerView *)pagerView {
-    return self.categoryView;
-}
-
--(NSInteger)numberOfListsInPagerView:(JXPagerView *)pagerView {
-    return self.titleMutArr.count;
-}
-
--(id&lt;JXPagerViewListViewDelegate&gt;)pagerView:(JXPagerView *)pagerView initListAtIndex:(NSInteger)index {
-    return self.childVCMutArr[index];
-}
-
-#pragma mark - lazyLoad
 -(JXPagerView *)pagerView{
     if (!_pagerView) {
-        _pagerView = [JXPagerView.alloc initWithDelegate:self];
-        _pagerView
-            .addOn(self.view) // 加入父视图
-            .byAdd(^(MASConstraintMaker *make) { // 部署约束
-                make.top.equalTo(self.gk_navigationBar.mas_bottom).offset(self.getTopLineLabSize.height);
-                make.left.right.bottom.equalTo(self.view);
+        @jobs_weakify(self)
+        _pagerView = jobsMakeCategoryPagerView(self);
+        _pagerView.mainTableView.byBounces(YES)
+            .byAlwaysBounceVertical(YES)
+            .byBgColor(JobsSystemBackgroundColor);
+        _pagerView.addOn(self.view)
+            .byAdd(^(MASConstraintMaker *make) {
+                @jobs_strongify(self)
+                make.top.equalTo(self.view.mas_safeAreaLayoutGuideTop);
+                make.left.right.equalTo(self.view);
+                make.bottom.equalTo(self.view.mas_safeAreaLayoutGuideBottom);
             });
-        _pagerView.pinSectionHeaderVerticalOffset = JobsWidth(0);
-    }
-    return _pagerView;
+    };return _pagerView;
+}
+
+-(BaiShaETProjCollectionHeaderView *)collectionHeaderView{
+    if (!_collectionHeaderView) {
+        _collectionHeaderView = BaiShaETProjCollectionHeaderView.new.byZoom(YES);
+        _collectionHeaderView.jobsRichViewByModel(nil);
+    };return _collectionHeaderView;
 }
 
 -(JXCategoryTitleView *)categoryView{
     if (!_categoryView) {
-        @jobs_weakify(self)
-        _categoryView = jobsMakeCategoryTitleView(^(JXCategoryTitleView * _Nullable view) {
-            @jobs_strongify(self)
-            view
-                .byTitleSelectedColor(JobsWhiteColor) // 设置选中标题颜色
-                .byTitleColor(JobsWhiteColor) // 设置普通标题颜色
-                .byTitleFont(UIFontWeightRegularSize(JobsWidth(18))) // 设置普通标题字体
-                .byTitleSelectedFont(UIFontWeightRegularSize(JobsWidth(28))) // 设置选中标题字体
-                .byTitles(jobsMakeMutArr(^(__kindof NSMutableArray &lt;NSString *&gt;* _Nullable arr) { // 设置标题数组
-                    arr.add(JobsInternationalization(@"ALL"))
-                        .add(JobsInternationalization(@"NEWCOMER")) // 追加元素
-                        .add(JobsInternationalization(@"DAILY")) // 追加元素
-                        .add(JobsInternationalization(@"LIMITED")) // 追加元素
-                        .add(JobsInternationalization(@"OFFER")); // 追加元素
-                }))
-                .byTitleColorGradientEnabled(YES) // 开启标题颜色渐变
-                .byIndicators(jobsMakeMutArr(^(__kindof NSMutableArray * _Nullable arr) { // 设置指示器
-                    arr.add(jobsMakeCategoryIndicatorLineView(^(JXCategoryIndicatorLineView * _Nullable line) {
-                        line.indicatorColor = HEXCOLOR(0xFFEABA);
-                        line.indicatorHeight = JobsWidth(4);
-                        line.indicatorWidthIncrement = JobsWidth(10);
-                        line.verticalMargin = 0;
-                    }));
-                }))
-                .byDefaultSelectedIndex(1) // 设置默认选中索引
-                .byCellSpacing(JobsWidth(-20)) // 设置 cell 间距
-                .byContentScrollView(self.listContainerView.scrollView) // 关联内容滚动视图
-                .byBgColor(JobsClearColor) // 设置背景色
-                .addOn(self.view) // 加入父视图
-                .byAdd(^(MASConstraintMaker *make) { // 部署约束
-                    make.top.equalTo(self.gk_navigationBar.mas_bottom).offset(0);
-                    make.left.right.equalTo(self.view);
-                    make.height.mas_equalTo(listContainerViewDefaultOffset);
-                });
+        _categoryView = jobsMakeCategoryTitleView(^(JXCategoryTitleView *view) {
+            view.byTitles(self.categoryTitles)
+                .byTitleColor(JobsSecondaryLabelColor)
+                .byTitleSelectedColor(JobsLabelColor)
+                .byTitleFont(UIFontWeightRegularSize(15))
+                .byTitleSelectedFont(UIFontWeightSemiboldSize(15))
+                .byDefaultSelectedIndex(0)
+                .byListContainer((id&lt;JXCategoryViewListContainer&gt;)self.pagerView.listContainerView)
+                .byDelegate(self)
+                .byBgColor(JobsSystemBackgroundColor);
         });
-    }
-    return _categoryView;
+    };return _categoryView;
 }
-</string>
+
+#pragma mark —— JXPagerViewDelegate
+-(UIView *)tableHeaderViewInPagerView:(JXPagerView *)pagerView{
+    return self.collectionHeaderView;
+}
+
+-(NSUInteger)tableHeaderViewHeightInPagerView:(JXPagerView *)pagerView{
+    return (NSUInteger)ceil(BaiShaETProjCollectionHeaderView.viewSizeByModel(nil).height);
+}
+
+-(NSUInteger)heightForPinSectionHeaderInPagerView:(JXPagerView *)pagerView{
+    return 48;
+}
+
+-(UIView *)viewForPinSectionHeaderInPagerView:(JXPagerView *)pagerView{
+    return self.categoryView;
+}
+
+-(NSInteger)numberOfListsInPagerView:(JXPagerView *)pagerView{
+    return self.categoryTitles.count;
+}
+
+-(id&lt;JXPagerViewListViewDelegate&gt;)pagerView:(JXPagerView *)pagerView initListAtIndex:(NSInteger)index{
+    return (id&lt;JXPagerViewListViewDelegate&gt;)JXCategoryViewWithHeaderViewSubVC.new.byJobsTag(index);
+}
+
+-(void)pagerView:(JXPagerView *)pagerView mainTableViewDidScroll:(UIScrollView *)scrollView{
+    CGFloat offset = scrollView.contentOffset.y + scrollView.adjustedContentInset.top;
+    [self.collectionHeaderView scrollViewDidScrollWithContentOffsetY:offset];
+}</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>71BED0C6-68A8-40DB-B756-11934F7AFFA2</string>
 	<key>IDECodeSnippetLanguage</key>

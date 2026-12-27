@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsCallKit</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>/// 在 @MainActor 宿主类型内展开，导入放到文件顶部。每个进程只保留一个中心。
+// import Foundation
+// import AVFAudio    // 音频会话类型
+// import JobsCallKit // 系统来电与 VoIP 推送
+
+private let callCenter = JobsCallCenter()
+
+/// 启动时先绑定一次。回调由中心持有，引用宿主时使用 [weak self]。
+/// 接听先复核通话身份与信令。接听、结束、静音都要回传一次实际执行结果。
+private func bindCallActions(
+    report: @escaping (JobsIncomingCall, Bool) -&gt; Void,
+    answer: @escaping JobsCallCenter.Action,
+    end: @escaping JobsCallCenter.Action,
+    mute: @escaping (UUID, Bool, @escaping (Bool) -&gt; Void) -&gt; Void,
+    audio: @escaping (AVAudioSession, Bool) -&gt; Void,
+    timeout: @escaping (UUID) -&gt; Void,
+    reset: @escaping () -&gt; Void
+) {
+    callCenter.byOnReport(report)
+        .byOnAnswer(answer)
+        .byOnEnd(end)
+        .byOnMute(mute)
+        .byOnAudio(audio)
+        .byOnTimeout(timeout)
+        .byOnReset(reset)
+}
+
+/// 只用于已核验的前台邀请。推送回调内由组件自动上报同一个服务端 UUID。
+private func reportForegroundCall(
+    id: UUID,
+    name: String,
+    video: Bool
+) {
+    let call = JobsIncomingCall(id: id,
+                                name: name,
+                                video: video)
+    callCenter.reportIncoming(call)
+}
+
+/// 对端结束或异机接听时调用。系统挂断动作成功后不重复调用。
+private func finishRemoteCall(
+    id: UUID,
+    answeredElsewhere: Bool
+) {
+    callCenter.end(id,
+                   reason: answeredElsewhere ? .answeredElsewhere : .remoteEnded)
+}
+</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>F29B2D9D-28C4-40A6-8541-EBC5FABA1B3A</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetPlatformFamily</key>
+	<string>iphoneos</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>iOS 系统来电 · 前台上报、接听、挂断、静音和音频会话。按需配合 JobsPushKit。</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>Swift@JobsCallKit</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

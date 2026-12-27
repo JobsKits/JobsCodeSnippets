@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version='1.0'>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>JobsTimer</string>
@@ -8,30 +9,38 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftTimer
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import Foundation
+// import JobsSwiftTimer  // 计时器
 
 private var timer: JobsTimer?
 
 func startDisplayTimer() {
-    let config = JobsSwiftTimerConfig(
-        interval: max(0.000_001, tickInterval),
-        repeats: true,
-        tolerance: 0,
-        queue: .main,
-        runLoop: .main,
-        runLoopMode: .common,
-        pauseInBackground: true,
-        autoManageAppState: true
-    )
+    let config = JobsSwiftTimerConfig(interval: max(0.000_001,
+                                                    &lt;#tickInterval#&gt;),
+                                      repeats: true,
+                                      tolerance: 0,
+                                      queue: .main,
+                                      runLoop: .main,
+                                      runLoopMode: .common,
+                                      pauseInBackground: true,
+                                      autoManageAppState: true)
 
     timer?.stop()
-    timer = JobsTimer(kind: .displayLink, config: config) { [weak self] in
+    timer = JobsTimer(kind: .displayLink,
+                      config: config) { [weak self] in
         Task { @MainActor in
-            self?.tickOnce()
+            self?.&lt;#tickOnce()#&gt;
         }
     }
     timer?.start()
-}</string>
+}
+
+func stopPageTimer() {
+    timer?.stop()
+    timer = nil
+}
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>C126CEA9-F9C5-4FC1-9D47-2E57013C7665</string>
 	<key>IDECodeSnippetLanguage</key>

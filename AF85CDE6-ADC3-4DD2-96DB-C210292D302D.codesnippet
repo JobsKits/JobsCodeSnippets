@@ -9,93 +9,54 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsInheritance
-import JobsSwiftBaseDefines
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import SnapKit               // 约束布局
+// import JobsByUIKit           // UIKit 控件与布局
+// import JobsInheritance       // 基础控制器与自定义控件
+// import JobsSwiftBaseDefines  // 基础常量、样式与主线程调度
 
-private lazy var titleTF: JobsTextField = {
-    JobsTextField()
-        .byTextFieldConfig({ textField in // 设置 Text Field Config
-            textField
-                .byPlaceholder("请输入内容（必填）") // 设置占位文字
-                .byPlaceholderFont(.PingFangSC.Regular(14)) // 设置占位字体
-                .byPlaceholderColor("#BBBBBB".cor) // 设置占位颜色
-                .byFont(.PingFangSC.Regular(14)) // 设置字体
-                .byTextColor("#BBBBBB".cor) // 设置文字颜色
-                .byKeyboardType(.default) // 设置键盘类型
-                .byReturnKeyType(.next) // 设置返回键
-                .byClearButtonMode(.whileEditing) // 设置清除按钮
-                .byRightView( // 设置 Right View
-                    UIView(frame: CGRect(x: 0, y: 0, width: 20, height: 20))
-                        .byAddSubviewRetSuper( // 设置 Add Subview Ret Super
-                            UIButton.sys()
-                                .bySize(CGSizeMake(20, 20)) // 设置 Size
-                                /// 背景图片
-                                .byBackgroundImage("删除".img) // 设置背景图
-                                /// 普通@点按事件触发
-                                .onTap { [weak self] sender in // 绑定点按事件
-                                    guard let self else { return }
-                                    sender.byToggleSelected()
-                                    titleTF.byText("") // 清空文本
-                                }
-                        )
-                )
-                .byRightViewMode(.whileEditing) // 设置 Right View Mode
-                /// 输入框由不活跃状态 ➤ 活跃状态 只调用一次
-                .byBeginEditing { value in // 绑定开始编辑
-                    self.titleTF.byBorderColor("#C33E2D".cor)
-                        .byBorderWidth(0.5) // 设置边框宽度
-                        .byMasksToBounds(YES) // 设置图层裁剪
-                    print("✍️ email begin:", value)
-                }
-                /// 效果@等于父系方法UIControl.byAddAction.editingChanged，只不过比父系方法先调用
-                .byOnInput(limit: nil) { [weak self] char, value, mode, isLimited in // 设置 On Input
-                    guard let self else { return }
-                    self.buttonStatusToChange()
-                }
-                .byEndEditing { value in // 绑定结束编辑
-                    print("✅ email end:", value)
-                    self.titleTF.byBorderColor("#eaeaea".cor)
-                }
-        })
-        .byInsetTop(14) // 设置 Inset Top
-        .byInsetLeft(12) // 设置 Inset Left
-        .byInsetRight(12) // 设置 Inset Right
-        .byInsetBottom(14) // 设置 Inset Bottom
-        /// 加载到目标视图上，并第一次配置新约束
-        .byAddTo(view) {[unowned self] make in // 加入父视图并部署约束
-            if view.jobs_hasVisibleTopBar() {
-                make.top.equalTo(self.gk_navigationBar.snp.bottom).offset(10)
-                make.left.right.bottom.equalToSuperview()
-            } else {
-                make.edges.equalToSuperview()
+private lazy var titleTF: JobsTextField = JobsTextField()
+    .byTextFieldConfig { field in
+        field.byPlaceholder("请输入标题")
+            .byPlaceholderFont(JobsFont.systemFont(ofSize: 14))
+            .byPlaceholderColor(JobsCor.secondaryLabel)
+            .byFont(JobsFont.systemFont(ofSize: 14))
+            .byThemeTextColor(.textPrimary)
+            .byKeyboardType(.default)
+            .byReturnKeyType(.next)
+            .byRightView(UIButton.sys()
+                .bySize(CGSize(width: 32,
+                               height: 32))
+                .byImage("xmark.circle".sysImg)
+                .byAccessibilityLabel("清空标题")
+                .onTap { [weak field] _ in
+                    field?.byText("")
+                })
+            .byRightViewMode(.whileEditing)
+            .byBeginEditing { [weak self] _ in
+                self?.titleTF.byBorderColor(JobsCor.systemBlue)
             }
-         }
-        ///（并未加载到目标视图上）第一次部署新约束
-        .byMakeConstraints { [unowned self] make in // 部署约束
-            make.width.height.equalTo(AD(76))
-        }
-        /// 只修改某一条约束，其余约束不动
-        .byUpdateConstraints { [unowned self] make in // 更新约束
-            make.top.equalToSuperview().inset(8.h)
-        }
-        /// 清除以前的全部的旧约束，用目前最新的
-        .byRemakeConstraints { [unowned self] make in // 重建约束
-            make.top.equalTo(wrapperImgView.snp.bottom).offset(20.h)
-            make.left.equalTo(scrollView.frameLayoutGuide.snp.left).offset(20.w)
-            make.right.equalTo(scrollView.frameLayoutGuide.snp.right).inset(20.w)
-            make.height.equalTo(180.h)
-        }
-        .byBorderColor("#eaeaea".cor) // 设置边框颜色
-        .byBorderWidth(0.5) // 设置边框宽度
-        .byMasksToBounds(YES) // 设置图层裁剪
-        .byClipsToBounds(YES) // 设置裁剪
-        /// 切角@平面四个角全切
-        .byCornerRadius(8.h) // 设置圆角
-        /// 切角@切固定角，iOS11及其以后可用。需要再配合layer.cornerRadius以生效
-        .byMaskedCorners([.layerMinXMinYCorner, .layerMaxXMinYCorner]) // 设置 Masked Corners
-        /// 切角@切固定角，兼容旧版本iOS系统
-        .byCornerRaduis(corner: [.bottomLeft, .bottomRight], raduis: 4) // 设置 Corner Raduis
-    }()
+            .byOnInput(limit: 32) { _, value, _, limited, _, _ in
+                print("标题长度 \(value.count)，达到上限 \(limited)")
+            }
+            .byEndEditing { [weak self] _ in
+                self?.titleTF.byBorderColor(JobsCor.separator)
+            }
+    }
+    .byInsetTop(14)
+    .byInsetLeft(12)
+    .byInsetRight(12)
+    .byInsetBottom(14)
+    .byBorderColor(JobsCor.separator)
+    .byBorderWidth(0.5)
+    .byCornerRadius(8)
+    .byClipsToBounds()
+    .byAddTo(view) { [unowned self] make in
+        make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(16)
+        make.left.right.equalToSuperview().inset(16)
+        make.height.equalTo(50)
+    }
 </string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>AF85CDE6-ADC3-4DD2-96DB-C210292D302D</string>
@@ -104,7 +65,7 @@ private lazy var titleTF: JobsTextField = {
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>在UITextField下面加了一个UImageView作为父视图，方便设置边距</string>
+	<string>通过 JobsTextField 设置内边距、清空按钮与六参数输入回调。</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@JobsTextField</string>
 	<key>IDECodeSnippetUserSnippet</key>

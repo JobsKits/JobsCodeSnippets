@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version='1.0'>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>win</string>
@@ -8,9 +9,12 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsGetWindow
+	<string>/// 方法内展开。按需将以下导入放到文件顶部。
+// import JobsGetWindow  // 窗口查询
 
-jobsGetMainWindow()</string>
+/// 已有页面时优先使用 view.window。无宿主上下文时再查询主窗口。
+let window = jobsGetMainWindow()
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>C25CC67E-A531-4E77-8C23-A7AD7BECEB1C</string>
 	<key>IDECodeSnippetLanguage</key>

@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version='1.0'>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>TableViewCell</string>
@@ -8,64 +9,80 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftBaseDefines
-import JobsByUIKit
+	<string>import UIKit
+import JobsByUIKit           // UIKit 控件与布局
+import JobsSwiftBaseDefines  // 基础常量、样式与主线程调度
 
-public final class &lt;#UITableViewCell的子类名#&gt;: UITableViewCell {
-    /// ViewDataProtocol
-    @discardableResult
-    func byData(_ item: BSportHomeGridItem) -&gt; Self {
-        /// TODO
-        return self
-    }
-    /// UITableViewCellProtocol
-    static func cellSizeByData(_ data: Any?) -&gt; CGSize{
-        CGSizeMake(176.w, 120.h)
-    }
-}
-// MARK: - 演示：UITableViewCell 最小代价切圆角 + 与 UITableView 留边距（只动 contentView）
 final class &lt;#UITableViewCell的子类名#&gt;: UITableViewCell,
-                                    UITableViewCellInsetProtocol,
-                                    SectionCornerRoundable {
-    // MARK: - Inset 配置（支持上下左右）
-    var contentInsets: UIEdgeInsets { .init(top: 8, left: 16, bottom: 8, right: 16) }
-    // MARK: - Separator（卡片风格通常关掉系统 separator）
-    var shouldInsetSeparator: Bool { false }
-    // MARK: - Section 圆角配置
-    var sectionCornerRadius: CGFloat { 8 }
-    // MARK: - Init
-    required init?(coder: NSCoder) { fatalError(&quot;init(coder:) has not been implemented&quot;) }
-    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
-        super.init(style: style, reuseIdentifier: reuseIdentifier)
-        // MARK: - Base appearance
-        // 建议：cell 背景透明，让 tableView 背景作为“间距露出来的底色”
-        backgroundColor = JobsCor.clear
-        contentView.byBackgroundColor(&quot;#f9dcba&quot;.cor)
-        // MARK: - Selected background（避免选中态露底）
-        let sbg = UIView.jobsMake { _ in }
-        sbg.byBackgroundColor(&quot;#f9dcba&quot;.cor)
-        selectedBackgroundView = sbg
+                                      UITableViewCellInsetProtocol,
+                                      SectionCornerRoundable {
+
+    var contentInsets: UIEdgeInsets {
+        return UIEdgeInsets(top: 8,
+                            left: 16,
+                            bottom: 8,
+                            right: 16)
     }
-    // MARK: - Layout
+
+    var shouldInsetSeparator: Bool {
+        return false
+    }
+
+    var sectionCornerRadius: CGFloat {
+        return 8
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("请使用代码创建 Cell")
+    }
+
+    override init(
+        style: UITableViewCell.CellStyle,
+        reuseIdentifier: String?
+    ) {
+        super.init(style: .subtitle,
+                   reuseIdentifier: reuseIdentifier)
+        self.byBackgroundColor(JobsCor.clear)
+            .byContentView {
+                $0.byThemeBackground(.backgroundSecondary)
+            }
+            .bySelectedBackgroundView(UIView.jobsMake { _ in }
+                .byThemeBackground(.backgroundTertiary))
+            .byAccessoryType(.disclosureIndicator)
+    }
+
+    @discardableResult
+    func byData(_ item: String) -&gt; Self {
+        return self.byText(item)
+            .byTitleCor(JobsCor.label)
+            .byTitleFont(JobsFont.systemFont(ofSize: 16,
+                                             weight: .semibold))
+            .byTitleNumberOfLines(1)
+            .byDetailText("点按查看详情")
+            .byDetailTitleCor(JobsCor.secondaryLabel)
+            .byDetailTitleFont(JobsFont.systemFont(ofSize: 13))
+            .byDetailTitleNumberOfLines(0)
+    }
+
+    static func cellSizeByData(_ data: String?) -&gt; CGSize {
+        return CGSize(width: 176,
+                      height: 120)
+    }
+
     override func layoutSubviews() {
         super.layoutSubviews()
-        // ✅ 只在 cell 内部缩进：不修改外界 tableView 调用方式
         applyInsets()
-        // ✅ 圆角建议在缩进后做（因为 corner 作用在最终 frame 上）
-        // 你这里依赖 SectionCornerRoundable 的逻辑的话，
-        // 确保它是对 contentView / selectedBackgroundView 生效
-        // （如果你在别处已经处理，这里可以不动）
     }
-    // MARK: - Reuse
+
     override func prepareForReuse() {
         super.prepareForReuse()
-        // 防止复用时视觉残留（尤其是 middle &lt;-&gt; first/last）
-        contentView.layer.cornerRadius = 0
-        contentView.layer.maskedCorners = []
-        selectedBackgroundView?.layer.cornerRadius = 0
-        selectedBackgroundView?.layer.maskedCorners = []
+        contentView.byCornerRadius(0)
+            .byMaskedCorners([])
+        selectedBackgroundView?.byCornerRadius(0)
+            .byMaskedCorners([])
     }
-}</string>
+}
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>EED434CC-EC30-4BB3-A296-B0691F17A257</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -73,7 +90,7 @@ final class &lt;#UITableViewCell的子类名#&gt;: UITableViewCell,
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string/>
+	<string></string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@UITableViewCell</string>
 	<key>IDECodeSnippetUserSnippet</key>

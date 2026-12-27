@@ -9,8 +9,8 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string><![CDATA[#if __has_include(<GKCustomNavigationBarExtra/GKCustomNavigationBarExtra.h>)
-#import <GKCustomNavigationBarExtra/GKCustomNavigationBarExtra.h>
+	<string>#if __has_include(&lt;GKCustomNavigationBarExtra/GKCustomNavigationBarExtra.h&gt;)
+#import &lt;GKCustomNavigationBarExtra/GKCustomNavigationBarExtra.h&gt;
 #else
 #import "GKCustomNavigationBarExtra.h"
 #endif
@@ -19,27 +19,31 @@ self.gk_navTitleViewBy(jobsMakeViewModel(^(__kindof UIViewModel * _Nullable data
     data
         .byTextModel(jobsMakeTextModel(^(__kindof UITextModel * _Nullable textModel) {
             textModel
-                .byText(@"<#主标题#>")
+                .byText(@"&lt;#主标题#&gt;".jobsTr())
                 .byTextCor(JobsLabelColor)
                 .byFont(UIFontWeightSemiboldSize(15));
         }))
         .bySubTextModel(jobsMakeTextModel(^(__kindof UITextModel * _Nullable textModel) {
             textModel
-                .byText(@"<#副标题#>")
+                .byText(@"&lt;#副标题#&gt;".jobsTr())
                 .byTextCor(JobsSecondaryLabelColor)
                 .byFont(UIFontWeightRegularSize(11));
         }));
 }));
 
-self.gk_navMainTitleLab
-    .byAdjustsFontSizeToFitWidth(YES)
-    .byMinimumScaleFactor(0.72f)
-    .byLineBreakMode(NSLineBreakByClipping);
-self.gk_navSubTitleLab
-    .byAdjustsFontSizeToFitWidth(YES)
-    .byMinimumScaleFactor(0.72f)
-    .byLineBreakMode(NSLineBreakByClipping);
-]]></string>
+/// 保留宿主自动注入的语言和主题入口。
+UILabel *mainTitle = self.gk_navMainTitleLab;
+UILabel *subtitle = self.gk_navSubTitleLab;
+if (mainTitle) {
+    mainTitle.byAdjustsFontSizeToFitWidth(YES)
+        .byMinimumScaleFactor(0.72f)
+        .byLineBreakMode(NSLineBreakByClipping);
+}
+if (subtitle) {
+    subtitle.byAdjustsFontSizeToFitWidth(YES)
+        .byMinimumScaleFactor(0.72f)
+        .byLineBreakMode(NSLineBreakByClipping);
+}</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>497423CB-D245-4776-BA2D-72642FCCD926</string>
 	<key>IDECodeSnippetLanguage</key>

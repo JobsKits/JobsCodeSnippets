@@ -9,72 +9,44 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-<string>import JobsSwiftBaseDefines
-import JobsSwiftDSL
-import GKNavigationBarSwift
-import JobsByUIKit
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import Jobsl10n              // 本地化
+// import JobsByUIKit           // UIKit 控件与布局
+// import JobsSwiftBaseDefines  // 基础常量、样式与主线程调度
 
+/// 在 BaseVC 的 viewDidLoad 中挂载。Demo 页由框架注入主题入口，业务按钮交给 rightButtons。
 override func viewDidLoad() {
     super.viewDidLoad()
     view.byThemeBackground(.backgroundPrimary)
-    /// 主题只重放已标记的背景 / 文字资源；右上角入口保持透明，rightButtons 收进下拉列表
-    jobsSetupGKNav(
-        title: "Demo 列表",
-        leftButton:UIButton.sys()
-            .byFrame(CGRect(x: 0, y: 0, width: 32.w, height: 32.h)) // 设置 frame
-            /// 按钮图片@图文关系
-            .byImage("list.bullet".sysImg) // 设置图片
-            .byImage("list.bullet".sysImg, for: .selected) // 设置图片
-            /// 事件触发@点按
-            .onTap { [weak self] sender in // 绑定点按事件
-                guard let self else { return }
-                sender.byToggleSelected()
-                debugOnly {  // 仅 Debug 执行
-                    JobsToast.show(
-                        text: "点按了列表按钮",
-                        config: JobsToast.Config()
-                            .byBackgroundColor(JobsCor.systemGreen.withAlphaComponent(0.9)) // 设置背景色
-                            .byCornerRadius(12) // 设置圆角
-                    )
-                }
+    let menuButton = UIButton.sys()
+        .byImage("list.bullet".sysImg)
+        .byAccessibilityLabel("目录".tr)
+        .onTap { [weak self] _ in
+            self?.&lt;#显示目录()#&gt;
+        }
+        .onLongPress(minimumPressDuration: 0.8) { button, gesture in
+            if gesture.state == .began {
+                button.byAlpha(0.6)
+            } else if gesture.state == .ended || gesture.state == .cancelled || gesture.state == .failed {
+                button.byAlpha(1)
             }
-            /// 事件触发@长按
-            .onLongPress(minimumPressDuration: 0.8) { btn, gr in // 绑定长按事件
-                 if gr.state == .began {
-                     btn.byAlpha(0.6)
-                     print("长按开始 on \(btn)")
-                 } else if gr.state == .ended || gr.state == .cancelled {
-                     btn.byAlpha(1.0)
-                     print("长按结束")
-                 }
-            },
-        rightButtons: [
-            UIButton.sys()
-                /// 按钮图片@图文关系
-                .byImage("globe".sysImg) // 设置图片
-                .byImage("globe".sysImg, for: .selected) // 设置图片
-                /// 事件触发@点按
-                .onTap { [weak self] sender in // 绑定点按事件
-                    guard let self else { return }
-                    sender.byToggleSelected()
-                    print("🌐 切换语言 tapped（占位）")
-                },
-            UIButton.sys()
-                /// 按钮图片@图文关系
-                .byImage("stop.circle.fill".sysImg) // 设置图片
-                .byImage("stop.circle.fill".sysImg, for: .selected) // 设置图片
-                /// 事件触发@点按
-                .onTap { [weak self] sender in // 绑定点按事件
-                    guard let self else { return }
-                    sender.byToggleSelected()
-                    print("🛑 手动停止刷新")
-                    isPullRefreshing = false
-                    isLoadingMore    = false
-                    tableView.pullDownStop()
-                    tableView.pullUpStop()
-                }
-        ]
-    )
+        }
+    let languageButton = UIButton.sys()
+        .byImage("globe".sysImg)
+        .byAccessibilityLabel("切换语言".tr)
+        .onTap { [weak self] _ in
+            self?.&lt;#显示语言列表()#&gt;
+        }
+    let stopButton = UIButton.sys()
+        .byImage("stop.circle.fill".sysImg)
+        .byAccessibilityLabel("结束刷新".tr)
+        .onTap { [weak self] _ in
+            self?.&lt;#结束刷新()#&gt;
+        }
+    jobsSetupGKNav(title: "Demo 列表".tr,
+                   leftButton: menuButton,
+                   rightButtons: [languageButton, stopButton])
 }
 </string>
 	<key>IDECodeSnippetIdentifier</key>
@@ -82,7 +54,7 @@ override func viewDidLoad() {
 	<key>IDECodeSnippetLanguage</key>
 	<string>Xcode.SourceCodeLanguage.Swift</string>
 	<key>IDECodeSnippetSummary</key>
-	<string></string>
+	<string>BaseVC 导航标题、自定义返回位置和业务按钮组。</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@GKNavigationBarSwift的二次封装和使用</string>
 	<key>IDECodeSnippetUserSnippet</key>

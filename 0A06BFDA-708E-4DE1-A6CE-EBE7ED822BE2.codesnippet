@@ -8,30 +8,13 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>/*
- 常用解析：
- 1、NSMutableArray *tags = [VideoTagModel mj_objectArrayWithKeyValuesArray:model.data];
- 2、DDMyVipModel *myVipModel = [DDMyVipModel mj_objectWithKeyValues:data];
-*/
-
-VideoTagModel *tagModel = [VideoTagModel mj_objectWithKeyValues:data];
-NSArray &lt;VideoTagModel *&gt;*tagArr = [VideoTagModel mj_objectArrayWithKeyValuesArray:model.data];
-
-jobsMakeButton(^(__kindof UIButton * _Nullable button) {
-    button
-        .jobsResetBtnTitle(tagModel.name) // 兼容新旧管线：设置标题
-        .jobsResetBtnTitleCor(UIColor.labelColor) // 兼容新旧管线：设置标题颜色
-        .jobsResetBtnTitleFont(UIFontSystemFontOfSize(14)) // 兼容新旧管线：设置标题字体
-        .jobsResetBtnBgCor(UIColor.secondarySystemBackgroundColor) // 兼容新旧管线：设置背景色
-        .jobsResetBtnCornerRadiusValue(JobsWidth(8)) // 兼容新旧管线：设置圆角
-        .byTintColor(UIColor.labelColor) // 设置 tint 色
-        .addOn(self.view) // 加入父视图
-        .byAdd(^(MASConstraintMaker *make) { // 部署约束
-            make.left.right.equalTo(self.view).inset(JobsWidth(16));
-            make.height.mas_equalTo(JobsWidth(44));
-        });
-});
-</string>
+	<string>/// MJExtension 按字典或数组分别映射。替换模型类和输入值。
+UIViewModel *item = [UIViewModel mj_objectWithKeyValues:&lt;#NSDictionary#&gt;];
+NSArray&lt;UIViewModel *&gt; *items = [UIViewModel mj_objectArrayWithKeyValuesArray:&lt;#NSArray#&gt;];
+if (item) {
+    self.submitBtn.jobsResetBtnTitle(item.textModel.text ?: @"")
+        .byEnabled(items.count &gt; 0);
+}</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>0A06BFDA-708E-4DE1-A6CE-EBE7ED822BE2</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -39,7 +22,7 @@ jobsMakeButton(^(__kindof UIButton * _Nullable button) {
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>常用数据解析方法</string>
+	<string>MJExtension 解析单个模型与模型数组</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@MJExtension</string>
 	<key>IDECodeSnippetUserSnippet</key>

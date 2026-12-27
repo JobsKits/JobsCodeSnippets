@@ -9,27 +9,27 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>#if __has_include(&lt;JobsOCGraphicCaptcha/JobsOCGraphicCaptchaHeader.h&gt;)
+	<string>/// 同名 .h
+#if __has_include(&lt;JobsOCGraphicCaptcha/JobsOCGraphicCaptchaHeader.h&gt;)
 #import &lt;JobsOCGraphicCaptcha/JobsOCGraphicCaptchaHeader.h&gt;
 #else
 #import "JobsOCGraphicCaptchaHeader.h"
 #endif
 
-JobsOCGraphicCaptchaView *captchaView = JobsOCGraphicCaptchaView.new;
-/// 五类独立字符池：英文大写、英文小写、阿拉伯数字、简体汉字、繁体汉字
-/// 可切换 twoMixedConfig / threeMixedConfig / fourMixedConfig / fullMixedConfig
-captchaView.config = JobsOCGraphicCaptchaConfig.fourMixedConfig;
-[captchaView refreshCaptcha];
+/// 大写字母、小写字母、数字、简体汉字、繁体汉字五类字符池。
+/// 预设可选 twoMixedConfig() / threeMixedConfig() / fourMixedConfig() / fullMixedConfig()。
+JobsOCGraphicCaptchaConfig *config = JobsOCGraphicCaptchaConfig.defaultConfig()
+    .byLength(4)
+    .byCaseSensitive(YES)
+    .byCharacterUnits(JobsOCGraphicCaptchaCharacterUnitUppercaseLetter |
+                      JobsOCGraphicCaptchaCharacterUnitSimplifiedChinese |
+                      JobsOCGraphicCaptchaCharacterUnitTraditionalChinese)
+    .byMixedGroupCount(3);
 
-/// 自定义精确组合示例：英文大写 + 简体汉字 + 繁体汉字
-JobsOCGraphicCaptchaConfig *config = JobsOCGraphicCaptchaConfig.defaultConfig;
-config.length = 4;
-config.caseSensitive = YES;
-config.characterUnits = JobsOCGraphicCaptchaCharacterUnitUppercaseLetter |
-                        JobsOCGraphicCaptchaCharacterUnitSimplifiedChinese |
-                        JobsOCGraphicCaptchaCharacterUnitTraditionalChinese;
-config.mixedGroupCount = 3;
-captchaView.config = config;</string>
+/// 替换配置会自动刷新。使用预设时直接传入对应工厂的返回值。
+self.captchaView.byConfig(config);
+/// 手动换一张用 self.captchaView.refreshCaptcha()。
+/// 提交时用 self.captchaView.validateInput(inputText) 校验。</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>7EAF4869-8D6D-4563-BD55-14B026F2CA8D</string>
 	<key>IDECodeSnippetLanguage</key>

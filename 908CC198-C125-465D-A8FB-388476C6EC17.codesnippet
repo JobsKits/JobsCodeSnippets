@@ -8,20 +8,36 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>/// 请求的完整URL：发送短信验证码【POST】
+	<string>/// 放在 JobsBaseApi 子类中，保留 YTKRequest 固定 selector。
 -(NSString *)requestUrl{
-    return self.BaseUrl.add(self.post_user_verCode_sendSms.url);
+    JobsRetStrByVoidBlock action = ((JobsRetStrByVoidBlock (*)(__typeof__(self), SEL))
+        JobsBlockInstanceMethodIMP(&lt;#DefiningClass#&gt;.class, @selector(jobsRequestUrl)))(self, @selector(jobsRequestUrl));
+    return action ? action() : nil;
 }
-/// 请求方式
--(YTKRequestMethod)requestMethod {
-    return YTKRequestMethodPOST;
+
+-(JobsRetStrByVoidBlock _Nonnull)jobsRequestUrl{
+    return ^NSString *{
+        return @"&lt;#接口路径#&gt;";
+    };
+}
+
+-(YTKRequestMethod)requestMethod{
+    JobsRetYTKRequestMethodByVoidBlock action = ((JobsRetYTKRequestMethodByVoidBlock (*)(__typeof__(self), SEL))
+        JobsBlockInstanceMethodIMP(&lt;#DefiningClass#&gt;.class, @selector(jobsRequestMethod)))(self, @selector(jobsRequestMethod));
+    return action ? action() : YTKRequestMethodPOST;
+}
+
+-(JobsRetYTKRequestMethodByVoidBlock _Nonnull)jobsRequestMethod{
+    return ^YTKRequestMethod{
+        return YTKRequestMethodPOST;
+    };
 }</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>908CC198-C125-465D-A8FB-388476C6EC17</string>
 	<key>IDECodeSnippetLanguage</key>
 	<string>Xcode.SourceCodeLanguage.Objective-C</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>网络Api接口的实现</string>
+	<string>JobsBaseApi 子类保留 YTK 固定 selector，以 Block 提供请求地址与方式</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@JobsAPI</string>
 	<key>IDECodeSnippetUserSnippet</key>

@@ -8,31 +8,20 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>/// 在主线程上带参发通知
--(jobsByKey_ValueBlock _Nonnull)JobsPost{
-    return ^(NSString *_Nonnull key,id _Nullable value){
-        dispatch_async(dispatch_get_main_queue(), ^{
-            [JobsNotificationCenter postNotificationName:key object:value];
-        });
-    };
-}
-/// 在主线程上不带参发通知
--(jobsByStringBlock _Nonnull)jobsPost{
-    return ^(NSString *_Nonnull key){
-        dispatch_async(dispatch_get_main_queue(), ^{
-            self.JobsPost(key,@(NO));
-        });
-    };
-}
-/// 接受通知
+	<string>/// 注册一次。带参发送用 JobsPost，无参发送用 jobsPost。
+NSString *name = @"&lt;#Feature.DataChanged#&gt;";
 @jobs_weakify(self)
-[self addNotificationName:kReachabilityChangedNotification
-                    block:^(id _Nullable weakSelf,
-                            id _Nullable arg) {
+[self addNotificationName:name notificationBlock:^(NSNotification *notification) {
     @jobs_strongify(self)
-    NSNotification *notification = (NSNotification *)arg;
-    NSLog(@&quot;通知传递过来的 = %@&quot;,notification.object);
-}];</string>
+    if (!self) {
+        return;
+    }
+    JobsLog(@"收到通知 %@，参数 %@", notification.name, notification.object);
+}];
+
+/// 放在数据变更完成处，以下二选一。
+self.JobsPost(name, @{@"updated": @YES});
+/// self.jobsPost(name);</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>2F253D33-35B8-407B-AE16-933659BA6858</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -40,7 +29,7 @@
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>自定义通知的使用</string>
+	<string>注册通知并使用 JobsPost 或 jobsPost 在主线程异步发送</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@通知</string>
 	<key>IDECodeSnippetUserSnippet</key>

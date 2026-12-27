@@ -10,19 +10,26 @@
     <key>IDECodeSnippetVersion</key>
     <integer>2</integer>
     <key>IDECodeSnippetContents</key>
-    <string>/// JobsScreenCapture：系统截屏观察、主动保存和敏感区域保护
-[self.screenshotObserver startWithHandler:^{
-    JobsLog(@&quot;检测到系统截屏&quot;);
-}];
+    <string>/// 同名 .h
+#if __has_include(&lt;JobsScreenCapture/JobsScreenCapture.h&gt;)
+#import &lt;JobsScreenCapture/JobsScreenCapture.h&gt;
+#else
+#import "JobsScreenCapture.h"
+#endif
+
+/// JobsScreenCapture：系统截屏观察、主动保存和敏感区域保护
+self.screenshotObserver.startWithHandler(^{
+    JobsLog(@"检测到系统截屏");
+});
+/// 不再监听时调用 self.screenshotObserver.jobsStop()。
 [self.screenshotCapturer captureAndSaveView:self.view.window ?: self.view
                          afterScreenUpdates:YES
                                   completion:^(NSError *error) {
     if (error) {
-        JobsLog(@&quot;主动截屏失败：%@&quot;, error);
+        JobsLog(@"主动截屏失败：%@", error);
     }
 }];
-self.protectionView.protectionEnabled = YES;
-</string>
+self.protectionView.byProtectionEnabled(YES);</string>
     <key>IDECodeSnippetCompletionPrefix</key>
     <string>JobsScreenCapture</string>
     <key>IDECodeSnippetLanguage</key>

@@ -11,19 +11,20 @@
     <integer>2</integer>
     <key>IDECodeSnippetContents</key>
     <string>/// JobsOCSplash：远程视频完整缓存后播放，未命中时立即使用本地视频
-((JobsOCSplashMediaCache *)JobsOCSplashMediaCache.shared()).resumePendingVideoPreloads();
+/// 恢复预加载放在启动流程，展示放在根页面就绪后。
+JobsOCSplashMediaCache *cache = JobsOCSplashMediaCache.shared();
+cache.resumePendingVideoPreloads();
 JobsOCSplashConfiguration *configuration =
-    [JobsOCSplashConfiguration remoteVideo:[NSURL URLWithString:@&quot;https://example.com/splash.mp4&quot;]
-                        fallbackLocalVideo:@&quot;welcome_video&quot;
-                              fileExtension:@&quot;mp4&quot;
+    [JobsOCSplashConfiguration remoteVideo:[NSURL URLWithString:@"&lt;#https://example.com/splash.mp4#&gt;"]
+                        fallbackLocalVideo:@"welcome_video"
+                              fileExtension:@"mp4"
                                      bundle:nil];
 configuration
     .byCountdownSeconds(@8)
     .bySkipButtonVisible(YES)
     .byTapAction(JobsOCSplashAction.none())
     .byShakeAction(JobsOCSplashAction.none());
-[JobsOCSplashPresenter showOver:self configuration:configuration];
-</string>
+[JobsOCSplashPresenter showOver:self configuration:configuration];</string>
     <key>IDECodeSnippetCompletionPrefix</key>
     <string>JobsOCSplash</string>
     <key>IDECodeSnippetLanguage</key>

@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version='1.0'>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>JobsTimerMgr</string>
@@ -8,33 +9,32 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftTimer
-import JobsSwiftTimerMgr
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import Foundation
+// import JobsSwiftTimer     // 计时器
+// import JobsSwiftTimerMgr  // 计时任务管理
 
-private let timerIdentifier = "page.timer"
-private let timerScopeIdentifier = "page.scope"
+/// 每个页面实例独立持有标识，重复启动时只替换自己的任务。
+private let timerScopeIdentifier = UUID().uuidString
+private lazy var timerIdentifier = timerScopeIdentifier + ".timer"
 private var managedTimer: JobsSwiftTimerProtocol?
 
 func startManagedTimer() {
-    let config = JobsSwiftTimerConfig(
-        interval: 1,
-        repeats: true,
-        queue: .main,
-        runLoop: .main,
-        runLoopMode: .common
-    )
+    let config = JobsSwiftTimerConfig(interval: 1,
+                                      repeats: true,
+                                      queue: .main,
+                                      runLoop: .main,
+                                      runLoopMode: .common)
 
     do {
-        let timer = try JobsSwiftTimerMgr.shared.create(
-            kind: .foundation,
-            identifier: timerIdentifier,
-            config: config,
-            dedupPolicy: .replace,
-            backgroundPolicy: .pauseAndResume,
-            scopeIdentifier: timerScopeIdentifier
-        ) { [weak self] in
+        let timer = try JobsSwiftTimerMgr.shared.create(kind: .foundation,
+                                                        identifier: timerIdentifier,
+                                                        config: config,
+                                                        dedupPolicy: .replace,
+                                                        backgroundPolicy: .pauseAndResume,
+                                                        scopeIdentifier: timerScopeIdentifier) { [weak self] in
             Task { @MainActor in
-                self?.handleTimerTick()
+                self?.&lt;#handleTimerTick()#&gt;
             }
         }
         // 受管句柄会同步 Manager 的手动暂停与应用活跃态策略
@@ -46,12 +46,12 @@ func startManagedTimer() {
 }
 
 func stopManagedTimer() {
-    guard let managedTimer else { return }
+    guard let managedTimer else {
+        return
+    }
     self.managedTimer = nil
-    JobsSwiftTimerMgr.shared.stopAndRemove(
-        identifier: timerIdentifier,
-        expectedTimer: managedTimer
-    )
+    JobsSwiftTimerMgr.shared.stopAndRemove(identifier: timerIdentifier,
+                                           expectedTimer: managedTimer)
 }
 
 func pauseManagedTimerScope() {
@@ -63,8 +63,10 @@ func resumeManagedTimerScope() {
 }
 
 func destroyManagedTimerScope() {
+    managedTimer = nil
     JobsSwiftTimerMgr.shared.stopAndRemove(scopeIdentifier: timerScopeIdentifier)
-}</string>
+}
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>3E16EC38-9E44-41E9-AB58-8F6B93692205</string>
 	<key>IDECodeSnippetLanguage</key>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsOCModelDSL</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>/// 同名 .h
+#if __has_include(&lt;JobsModelDSL/JobsModelDSL.h&gt;)
+#import &lt;JobsModelDSL/JobsModelDSL.h&gt;
+#else
+#import "JobsModelDSL.h"
+#endif
+
+/// 同名 .h 同时引入 JobsMakes，使用 UIViewModel 持有两个独立的 UITextModel。
+UIViewModel *model = jobsMakeViewModel(^(UIViewModel *item) {
+    item.byTextModel(jobsMakeTextModel(^(UITextModel *title) {
+        title.byText(@"账户设置".jobsTr())
+            .byTextCor(JobsLabelColor)
+            .byFont(UIFontWeightSemiboldSize(16));
+    }))
+        .bySubTextModel(jobsMakeTextModel(^(UITextModel *detail) {
+            detail.byText(@"管理个人资料".jobsTr())
+                .byTextCor(JobsSecondaryLabelColor)
+                .byFont(UIFontWeightRegularSize(13));
+        }));
+});
+
+/// 页面或复用单元格从相应子模型读取配置。
+self.titleLab.byText(model.textModel.text)
+    .byTextCor(model.textModel.textCor)
+    .byFont(model.textModel.font);
+self.detailLab.byText(model.subTextModel.text)
+    .byTextCor(model.subTextModel.textCor)
+    .byFont(model.subTextModel.font);</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>FF6C4570-8336-4772-B2E4-8C92B65FEBA5</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Objective-C</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>UIViewModel、UITextModel 的分层装配和控件取值</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>OC@JobsModelDSL 主副标题模型</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

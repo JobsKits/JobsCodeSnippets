@@ -8,34 +8,28 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>@synthesize timer = _timer;
+	<string>/// Prop_strong()JobsTimer *timer;
 -(JobsTimer *)timer{
     if (!_timer) {
-        @jobs_weakify(self)
-        _timer = jobsMakeTimer(^(JobsTimer * _Nullable timer) {
+        _timer = jobsMakeTimer(^(JobsTimer *timer) {
             timer.byTimerType(JobsTimerTypeNSTimer)
-            .byTimerStyle(TimerStyle_anticlockwise)
-            .byTimeInterval(1)
-            .byTimeSecIntervalSinceDate(0)
-            .byQueue(dispatch_get_main_queue())
-            .byTimerState(JobsTimerStateIdle)
-            .byStartTime(10)
-            .byPauseInBackground(YES)
-            .byAutoManageAppState(YES)
-            .byOnTick(^(CGFloat time){
-                @jobs_strongify(self)
-                JobsLog(@"正在倒计时...");
-                if (self.objBlock) self.objBlock(timer);
-            })
-            .byOnFinish(^(JobsTimer *_Nullable timer){
-                @jobs_strongify(self)
-                JobsLog(@"倒计时结束...");
-                if (self.objBlock) self.objBlock(timer);
-            });
+                .byTimerStyle(TimerStyle_anticlockwise)
+                .byTimeInterval(1)
+                .byStartTime(10)
+                .byQueue(dispatch_get_main_queue())
+                .byPauseInBackground(YES)
+                .byAutoManageAppState(YES)
+                .byOnTick(^(CGFloat time) {
+                    JobsLog(@"倒计时剩余 %.0f 秒", time);
+                })
+                .byOnFinish(^(JobsTimer *finished) {
+                    JobsLog(@"倒计时结束");
+                });
         });
-    };
-    return _timer;
-}</string>
+    };return _timer;
+}
+/// 启动用 self.timer.start()，暂停和恢复用 pause() / resume()。
+/// 销毁前对已创建的 _timer 判空再调用 _timer.jobsStop()，避免重新触发 getter。</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>D7CB8105-E75C-4089-B8D0-F9869824794B</string>
 	<key>IDECodeSnippetLanguage</key>

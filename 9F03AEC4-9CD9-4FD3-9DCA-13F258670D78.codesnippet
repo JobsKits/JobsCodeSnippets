@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version='1.0'>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>BarButtonItem</string>
@@ -8,19 +9,19 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftBaseDefines
-import JobsByUIKit
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import JobsByUIKit           // UIKit 控件与布局
+// import JobsSwiftBaseDefines  // 基础常量、样式与主线程调度
 
-private lazy var barButtonItem: UIBarButtonItem = {
-    UIBarButtonItem.make(title: &quot;完成&quot;)
-        .byTitleFont(JobsFont.systemFont(ofSize: 15)) // 设置标题字体
-        .byTitleColor(JobsCor.systemYellow) // 设置标题颜色
-        .byStyle(.done) // 设置样式
-        .onTap { [weak self] _ in // 绑定点按事件
-            guard let self = self else { return }   // ✅ 确保生命周期安全
-            view.endEditing(true)
+private lazy var barButtonItem = UIBarButtonItem.make(title: "完成")
+    .byTitleFont(JobsFont.systemFont(ofSize: 15))
+    .byTitleColor(JobsCor.label)
+    .byStyle(.done)
+    .onTap { [weak self] _ in
+        self?.view.endEditing(true)
     }
-}()</string>
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>9F03AEC4-9CD9-4FD3-9DCA-13F258670D78</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -28,7 +29,7 @@ private lazy var barButtonItem: UIBarButtonItem = {
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string/>
+	<string></string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@UIBarButtonItem</string>
 	<key>IDECodeSnippetUserSnippet</key>

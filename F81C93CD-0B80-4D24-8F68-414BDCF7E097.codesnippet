@@ -8,66 +8,47 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>@synthesize textField = _textField;
+	<string>/// 当前自定义 UIView 遵循 UITextFieldDelegate，持有 textField 和 cancelBtn。
 -(ZYTextField *)textField{
     if (!_textField) {
         @jobs_weakify(self)
-        CGFloat TextFieldWidth = self.mj_w - JobsWidth(80);
-        JobsAdNoticeView *adNoticeView = JobsAdNoticeView.new;
-        adNoticeView
-            .bySize(JobsAdNoticeView.viewSizeByModel(nil)) // 设置广告提示视图尺寸
-            .actionObjBlock(^(id _Nullable data) { // 设置数据回调
-
-            });
-        adNoticeView.jobsRichViewByModel(nil); // 装配广告提示内容
-        _textField = jobsMakeZYTextField(^(ZYTextField *_Nullable textField) {
-            textField
-                .byPlaceholder(@"请输入搜索内容".tr) // 设置占位文字
-                .byDelegate(self) // 设置代理
-                .byLeftView(jobsMakeImageView(^(__kindof UIImageView * _Nullable imageView) { // 设置 Left View
-                    imageView.byImage(@"放大镜".img);
+        _textField = jobsMakeZYTextField(^(ZYTextField *field) {
+            field.byPlaceHolderAlignment(NSTextAlignmentLeft)
+                .byLeftViewOffsetX(JobsWidth(5))
+                .byRightViewOffsetX(JobsWidth(3))
+                .byPlaceholder(@"请输入搜索内容".jobsTr())
+                .byDelegate(self)
+                .byLeftView(jobsMakeImageView(^(UIImageView *icon) {
+                    icon.byImage(@"放大镜".img)
+                        .bySize(CGSizeMake(JobsWidth(20), JobsWidth(20)));
                 }))
-                .byTextCor(JobsPurpleColor) // 设置文字颜色
-                .byInputAccessoryView(adNoticeView) // 设置 Input Accessory View
-                .byLeftViewMode(UITextFieldViewModeAlways) // 设置 Left View Mode
-                .byKeyboardAppearance(UIKeyboardAppearanceAlert) // 设置 Keyboard Appearance
-                .byReturnKeyType(UIReturnKeySearch) // 设置返回键
-                .byPlaceHolderAlignment(NSTextAlignmentCenter) // 设置 Place Holder Alignment
-                .byLeftViewOffsetX(JobsWidth(5)) // 设置 Left View Offset X
-                .byRightViewOffsetX(JobsWidth(3)) // 设置 Right View Offset X
-                .addOn(self) // 加入父视图
-                .byAdd(^(MASConstraintMaker *make) { // 部署约束
+                .byTextCor(JobsLabelColor)
+                .byLeftViewMode(UITextFieldViewModeAlways)
+                .byKeyboardAppearance(UIKeyboardAppearanceDefault)
+                .byReturnKeyType(UIReturnKeySearch)
+                .byBgColor(JobsSystemBackgroundColor)
+                .byCornerRadius(JobsWidth(8))
+                .addOn(self)
+                .byAdd(^(MASConstraintMaker *make) {
                     @jobs_strongify(self)
-                    make.centerY.equalTo(self);
-                    make.left.equalTo(self);
-                    make.right.equalTo(self.cancelBtn.mas_left);
-                    make.height.mas_equalTo(self.mj_h - JobsWidth(15));
-                })
-                .byBgColor(HEXCOLOR(0xFFFFFF)) // 设置背景色
-                .setLayerBy(jobsMakeLocationModel(^(__kindof JobsLocationModel * _Nullable model) { // 设置图层
-                    model
-                        .byJobsWidth(.05f)
-                        .byLayerCor(JobsBlueColor)
-                        .byCornerRadiusValue(JobsWidth(8));
-            }));
+                    make.centerY.left.equalTo(self);
+                    make.right.equalTo(self.cancelBtn.mas_left).offset(-JobsWidth(5));
+                    make.height.mas_equalTo(JobsWidth(44));
+                });
         });
-        /// 不能写在 jobsMakeZYTextField 里面，否则会崩溃
-        [[_textField.rac_textSignal filter:^BOOL(NSString *_Nullable value) {
+        /// 首次订阅可能同步发值，等 ivar 赋好再订阅。
+        [[_textField.rac_textSignal takeUntil:self.rac_willDeallocSignal] subscribeNext:^(NSString *text) {
             @jobs_strongify(self)
-            if (isValue(self.textField.text)) {
-                self.cancelBtn.byAlpha(1);
-                self.textField.byWidth(TextFieldWidth - (self.cancelBtn.sizer.width + JobsWidth(5)));
+            if (!self) {
+                return;
             }
-            return isValue(value);
-        }] subscribeNext:^(NSString * _Nullable x) {
-            @jobs_strongify(self)
-            JobsLog(@"输入的字符为 = %@",x);
-            if (self.objBlock) self.objBlock(x);
+            self.cancelBtn.byHidden(text.length == 0);
+            if (self.objBlock) {
+                self.objBlock(text);
+            }
         }];
-    }
-    return _textField;
-}
-</string>
+    };return _textField;
+}</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>F81C93CD-0B80-4D24-8F68-414BDCF7E097</string>
 	<key>IDECodeSnippetLanguage</key>

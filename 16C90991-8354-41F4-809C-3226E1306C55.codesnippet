@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version='1.0'>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>Jobs@SwiftEnum</string>
@@ -9,17 +10,19 @@
 	</array>
 	<key>IDECodeSnippetContents</key>
 	<string>public enum TransformLayerDirectionType: UInt {
-    case up = 0,/// 文字方向朝上(默认正常)
-         left,  /// 文字方向朝左
-         down,  /// 文字方向朝下
-         right  /// 文字方向朝右
-}</string>
+
+    case up = 0 // 正向
+    case left
+    case down
+    case right
+}
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>16C90991-8354-41F4-809C-3226E1306C55</string>
 	<key>IDECodeSnippetLanguage</key>
 	<string>Xcode.SourceCodeLanguage.Swift</string>
 	<key>IDECodeSnippetSummary</key>
-	<string/>
+	<string></string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@枚举</string>
 	<key>IDECodeSnippetUserSnippet</key>

@@ -8,76 +8,62 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>@synthesize viewModel = _viewModel;
+	<string>/// 将类声明放入同名 .h，以下实现放入 .m。
+@interface DemoGridCell : UICollectionViewCell
 
-- (instancetype)initWithFrame:(CGRect)frame{
-    if (self = [super initWithFrame:frame]) {
+Prop_strong()UILabel *titleLab;
+-(JobsRetCollectionViewCellByIDBlock _Nonnull)jobsRichElementsCollectionViewCellBy;
++(JobsRetCGSizeByIDBlock _Nonnull)cellSizeByModel;
 
-    }
-    return self;
-}
+@end
 
--(void)layoutSubviews{
-    [super layoutSubviews];
-    JobsLock(self.size = [MSHomePopupView viewSizeWithModel:nil];)
-    /// 内部指定圆切角
-    [self appointCornerCutToCircleByRoundingCorners:UIRectCornerTopLeft | UIRectCornerTopRight
-                                        cornerRadii:CGSizeMake(JobsWidth(8), JobsWidth(8))];
-}
-#pragma mark —— JobsDoorInputViewProtocol
--(UIViewModel *_Nullable)getViewModel{
-    return self.viewModel;
-}
-#pragma mark —— BaseCellProtocol
-+(instancetype)cellWithCollectionView:(nonnull UICollectionView *)collectionView
-                         forIndexPath:(nonnull NSIndexPath *)indexPath{
-    FMPromoCVCell *cell = JobsRegisterDequeueCollectionViewCell(FMPromoCVCell);
-                             或者
-    FMPromoCVCell *cell = (FMPromoCVCell *)[collectionView collectionViewCellClass:FMPromoCVCell.class forIndexPath:indexPath];
-    if (!cell) {
-        collectionView.registerCollectionViewCellClass(FMPromoCVCell.class,@"");
-        cell = (FMPromoCVCell *)[collectionView collectionViewCellClass:FMPromoCVCell.class forIndexPath:indexPath];
-    }
-    // UICollectionViewCell 圆切角               
-    cell.contentView.layerBy(jobsMakeLocationModel(^(__kindof JobsLocationModel * _Nullable model) {
-        model
-            .byMasksToBounds(YES)
-            .byLayerCor(RGBA_COLOR(255, 225, 144, 1))
-            .byJobsWidth(JobsWidth(1))
-            .byCornerRadiusValue(JobsWidth(8));
-     }));
-     
-    cell.layerBy(jobsMakeLocationModel(^(__kindof JobsLocationModel * _Nullable model) {
-        model
-            .byMasksToBounds(YES)
-            .byLayerCor(RGBA_COLOR(255, 225, 144, 1))
-            .byJobsWidth(JobsWidth(1))
-            .byCornerRadiusValue(JobsWidth(8));
-     }));
-                             
-    return cell.byIndexPath(indexPath);
-}
-/// 具体由子类进行复写【数据定UI】【如果所传参数为基本数据类型，那么包装成对象NSNumber进行转化承接】
+@implementation DemoGridCell
+
 -(JobsRetCollectionViewCellByIDBlock _Nonnull)jobsRichElementsCollectionViewCellBy{
     @jobs_weakify(self)
-    return ^__kindof UICollectionViewCell *_Nullable(UIViewModel __kindof *_Nullable model) {
+    return ^__kindof UICollectionViewCell *(id data) {
         @jobs_strongify(self)
-
+        if (!self) {
+            return nil;
+        }
+        UIViewModel *model = [data isKindOfClass:UIViewModel.class] ? data : nil;
+        self.titleLab.byText(model.text ?: @"");
+        self.contentView.byBgColor(JobsSystemBackgroundColor)
+            .byCornerRadius(JobsWidth(8))
+            .byClipsToBounds(YES);
         return self;
     };
 }
-/// 具体由子类进行复写【数据尺寸】【如果所传参数为基本数据类型，那么包装成对象NSNumber进行转化承接】
-+(JobsRetCGSizeByIDBlock)cellSizeByModel{
-    return ^CGSize(__kindof UIViewModel *_Nullable model){
-        return [UILabel sizeWithText:model.textModel.text
-                                font:model.textModel.font
-                             maxSize:CGSizeMake(MAXFLOAT, MAXFLOAT)];
+
+-(void)prepareForReuse{
+    [super prepareForReuse];
+    self.titleLab.byText(nil);
+}
+
+-(UILabel *)titleLab{
+    if (!_titleLab) {
+        _titleLab = jobsMakeLabel(^(UILabel *label) {
+            label.byFont(UIFontWeightSemiboldSize(15))
+                .byTextCor(JobsLabelColor)
+                .byNumberOfLines(1)
+                .byLineBreakMode(NSLineBreakByTruncatingTail)
+                .addOn(self.contentView)
+                .byAdd(^(MASConstraintMaker *make) {
+                    make.left.mas_equalTo(JobsWidth(12));
+                    make.right.mas_equalTo(-JobsWidth(12));
+                    make.centerY.mas_equalTo(0);
+                });
+        });
+    };return _titleLab;
+}
+
++(JobsRetCGSizeByIDBlock _Nonnull)cellSizeByModel{
+    return ^CGSize(id model) {
+        return CGSizeMake(JobsWidth(112), JobsWidth(56));
     };
 }
-#pragma mark —— lazyLoad
 
-@end
-</string>
+@end</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>286F7338-B1EE-4BD8-BA7E-6CFCD8A77894</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -85,7 +71,7 @@
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>基于BaseCellProtocol的UICollectionViewCell创建</string>
+	<string>DemoGridCell 的复用重置、模型绑定和尺寸计算</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@UICollectionViewCell</string>
 	<key>IDECodeSnippetUserSnippet</key>

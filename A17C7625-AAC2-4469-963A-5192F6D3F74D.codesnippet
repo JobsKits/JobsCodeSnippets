@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>A17C7625-AAC2-4469-963A-5192F6D3F74D</string>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+	<key>IDECodeSnippetContents</key>
+	<string>/// 在宿主头文件引入并实现 JobsOCCallHost，使用强属性保存 callCenter。
+#if __has_include(&lt;JobsOCCallKit/JobsOCCallKit.h&gt;)
+#import &lt;JobsOCCallKit/JobsOCCallKit.h&gt;
+#else
+#import "JobsOCCallKit.h"
+#endif
+
+/// 启动时只创建一次。配置真实推送与签名后才能打开注册。
+self.callCenter = [[JobsOCCallCenter alloc] initWithHost:self registerForVoIP:NO];
+
+/// 前台来电复用服务器 UUID。推送入口由 decodePush: 同步返回同一模型。
+JobsOCIncomingCall *call = [[JobsOCIncomingCall alloc] initWithID:&lt;#NSUUID *#&gt;
+                                                           name:&lt;#NSString *#&gt;
+                                                          video:NO];
+[self.callCenter reportIncomingCall:call completion:^(NSError *error) {
+    &lt;#处理上报结果#&gt;
+}];
+
+/// 在对端结束时调用。
+[self.callCenter endCall:call.callID reason:JobsOCCallEndReasonRemoteEnded];</string>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsOCCallKit</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Objective-C</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>OC@JobsOCCallKit</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetSummary</key>
+	<string>通过宿主上报来电并按 UUID 结束</string>
+</dict>
+</plist>

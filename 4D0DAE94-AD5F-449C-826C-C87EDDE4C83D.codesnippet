@@ -12,56 +12,56 @@
 @synthesize textView = _textView;
 -(UITextView *)textView{
     if(!_textView){
-        @jobs_weakify(self)
+        self.bgImageView.byUserInteractionEnabled(YES);
         _textView = jobsMakeTextView(^(__kindof UITextView * _Nullable textView) {
-            @jobs_strongify(self)
             textView
                 .bySelectable(YES) // 允许选择链接
                 .byDataDetectorTypes(UIDataDetectorTypeLink) // 启用链接检测
                 .byEditable(NO) // 禁止编辑。必须 editable = NO 才能点击链接跳转
                 /// 修改textView超链接的文字颜色
                 /// UITextView 默认会对 NSLinkAttributeName 使用蓝色和下划线，如果不设置 linkTextAttributes 会覆盖你自定义的颜色。
-                .byLinkTextAttributes(self.makeLinkTextAttributes) // 设置 Link Text Attributes
-                .byAttributedText(self.richTextWithDataConfigMutArr(jobsMakeMutArr(^(__kindof NSMutableArray *_Nullable data) { // 设置富文本
+                .byLinkTextAttributes(self.makeLinkTextAttributes())
+                .byAttributedText(self.richTextWithDataConfigMutArr(jobsMakeMutArr(^(__kindof NSMutableArray *_Nullable data) {
                     data.add(jobsMakeRichTextConfig(^(__kindof JobsRichTextConfig *_Nullable data1) {
-                        @jobs_strongify(self)
                         data1
-                            .byFont(UIFontWeightBoldSize(JobsWidth(14))) // 设置字体
-                            .byTextCor(@"#6B6B6B".cor)
-                            .byTargetString(@"Please read our".tr.uppercaseString.add(JobsSpace))
-                            .byParagraphStyle(self.jobsDefaultParagraphStyle());
+                            .byFont(UIFontWeightBoldSize(JobsWidth(14)))
+                            .byTextCor(JobsLabelColor)
+                            .byTargetString(@"Please read our".jobsTr().uppercaseString.add(JobsSpace))
+                            .byParagraphStyle(jobsMakeParagraphStyle(^(NSMutableParagraphStyle *style) {
+                                style.byAlignment(NSTextAlignmentNatural);
+                            }));
                     }))
                     .add(jobsMakeRichTextConfig(^(__kindof JobsRichTextConfig *_Nullable data1) { // 追加元素
-                        @jobs_strongify(self)
                         data1
-                            .byFont(UIFontWeightBoldSize(JobsWidth(14))) // 设置字体
-                            .byTextCor(JobsCor(@"#FFCC00"))
-                            .byTargetString(@"Pesponsible Game".tr.uppercaseString)
-                            .byUnderlineCor(@"#FFCC00".cor)
+                            .byFont(UIFontWeightBoldSize(JobsWidth(14)))
+                            .byTextCor(JobsLabelColor)
+                            .byTargetString(@"Responsible Game".jobsTr().uppercaseString)
+                            .byUnderlineCor(JobsLabelColor)
                             .byUnderlineStyle(NSUnderlineStyleSingle)
-                            .byParagraphStyle(self.jobsDefaultParagraphStyle())
+                            .byParagraphStyle(jobsMakeParagraphStyle(^(NSMutableParagraphStyle *style) {
+                                style.byAlignment(NSTextAlignmentNatural);
+                            }))
                             .byUrlStr(@"myapp://responsible_gaming");/// 这里必须是一个URL形式的字符串，SDK框架内部才能识别处理，并执行协议方法
                     }))
                     .add(jobsMakeRichTextConfig(^(__kindof JobsRichTextConfig *_Nullable data1) { // 追加元素
-                        @jobs_strongify(self)
                         data1
-                            .byFont(UIFontWeightBoldSize(JobsWidth(14))) // 设置字体
-                            .byTextCor(JobsCor(@"#6B6B6B"))
-                            .byTargetString(JobsSpace.add(@"carefully:".tr.uppercaseString))
-                            .byParagraphStyle(self.jobsDefaultParagraphStyle());
+                            .byFont(UIFontWeightBoldSize(JobsWidth(14)))
+                            .byTextCor(JobsLabelColor)
+                            .byTargetString(JobsSpace.add(@"carefully:".jobsTr().uppercaseString))
+                            .byParagraphStyle(jobsMakeParagraphStyle(^(NSMutableParagraphStyle *style) {
+                                style.byAlignment(NSTextAlignmentNatural);
+                            }));
                     }));
                 })))
-                .byDelegate(self) // 设置代理
-                .byScrollEnabled(NO) // 设置 Scroll Enabled
-                .byBgColor(JobsClearColor) // 设置背景色
-                .addOn(self.bgImageView) // 加入父视图
-                .byAdd(^(MASConstraintMaker *make) { // 部署约束
-                    @jobs_strongify(self)
-                    /// TODO
+                .byDelegate(self)
+                .byScrollEnabled(NO)
+                .byBgColor(JobsSystemBackgroundColor)
+                .addOn(self.bgImageView)
+                .byAdd(^(MASConstraintMaker *make) {
+                    make.edges.mas_equalTo(UIEdgeInsetsMake(8, 12, 8, 12));
                 });
         });
-    }
-    return _textView;
+    };return _textView;
 }</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>4D0DAE94-AD5F-449C-826C-C87EDDE4C83D</string>
@@ -70,7 +70,7 @@
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>创建UITextView相关子类</string>
+	<string>UITextView 富文本、可点击的链接与布局</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@UITextView</string>
 	<key>IDECodeSnippetUserSnippet</key>

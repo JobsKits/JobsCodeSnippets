@@ -3,107 +3,78 @@
 <plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
-	<string></string>
+	<string>JobsSwiftQuick</string>
 	<key>IDECodeSnippetCompletionScopes</key>
 	<array>
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftBaseDefines
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import SnapKit               // 约束布局
+// import Jobsl10n              // 本地化
+// import JobsByUIKit           // UIKit 控件与布局
+// import JobsSwiftBaseDefines  // 基础常量、样式与主线程调度
 
-#if canImport(BMPlayer)
-       
-#endif
+/// 关联对象的键要有稳定地址。放在类型作用域，避免函数内临时变量。
+private enum JobsAssociationKeys {
 
-private var addClosureKey: UInt8 = 0
-private enum _JobsAssocKeys {
-    static var addClosureKey: UInt8 = 0
+    static var callback: UInt8 = 0
 }
 
-make.left.right.bottom.equalToSuperview()
-if view.jobs_hasVisibleTopBar() {
-    make.top.equalTo(self.gk_navigationBar.snp.bottom).offset(10)
-} else {
-    make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
+private lazy var countLabel = UILabel.jobsMake { _ in }
+    .byThemeTextColor(.textPrimary)
+    .byBorderColor(JobsCor.separator)
+    .byBorderWidth(0.5)
+    .byCornerRadius(8)
+    .byClipsToBounds()
+    .byAddTo(view) { [unowned self] make in
+        make.top.equalTo(view.safeAreaLayoutGuide.snp.top).offset(10)
+        make.left.right.equalToSuperview().inset(16)
+        make.height.equalTo(44)
+    }
+
+private func showCount(_ count: Int) {
+    countLabel.byText("已抢到".tr + " " + String(count) + " " + "个".tr)
+        .byVisible(YES)
 }
-/// 左边 = 父视图中
-make.left.equalTo(contentView.superview!.snp.centerX)
 
-.byText("已抢到".tr + ":" + String(count) + "个".tr) // 设置文本
-
-.byBorderColor(JobsCor.cyan) // 设置边框颜色
-.byBorderWidth(0.5) // 设置边框宽度
-.byMasksToBounds(YES) // 设置图层裁剪
-.byClipsToBounds(YES) // 设置裁剪
-.byCornerRadius(8.h) // 设置圆角
-
-jobsSetupGKNav(title: "Lottie 动画")
-
-/// 主题只重放已标记的背景 / 文字资源；右上角入口保持透明，rightButtons 收进下拉列表
-jobsSetupGKNav(
-    title: "Demo 列表",
-    leftButton:UIButton.sys()
-        .byFrame(CGRect(x: 0, y: 0, width: 32.w, height: 32.h)) // 设置 frame
-        /// 按钮图片@图文关系
-        .byImage("list.bullet".sysImg) // 设置图片
-        .byImage("list.bullet".sysImg, for: .selected) // 设置图片
-        /// 普通@点按事件触发
-        .onTap {[weak self] sender in // 绑定点按事件
-            guard let self else { return }
-            sender.byToggleSelected()
-            self.jobsSideDrawer?.toggleDrawer()
-//                    let cell = tableView[section: 0, row: 3]
-//                    let cell1 = tableView[section: 12, row: 3]
-            print("")
+/// 页面标题和业务按钮交给导航封装，Demo 主题入口由框架统一注入。
+private func configureNavigation() {
+    let menu = UIButton.sys()
+        .byImage("list.bullet".sysImg)
+        .byAccessibilityLabel("目录".tr)
+        .onTap { [weak self] _ in
+            self?.&lt;#显示目录()#&gt;
         }
-        /// 追加@点按事件触发
-        .onTapAppend{ sender in // 追加点按事件
-            print("追加的点按事件")
+        .onTapAppend { _ in
+            print("目录已点按")
         }
-        /// 普通@长按事件触发
-        .onLongPress(minimumPressDuration: 0.8) { btn, gr in // 绑定长按事件
-             if gr.state == .began {
-                 btn.byAlpha(0.6)
-                 print("长按开始 on \(btn)")
-             } else if gr.state == .ended || gr.state == .cancelled {
-                 btn.byAlpha(1.0)
-                 print("长按结束")
-             }
+        .onLongPress(minimumPressDuration: 0.8) { button, gesture in
+            button.byAlpha(gesture.state == .began ? 0.6 : 1)
         }
-        /// 追加@长按事件触发
-        .onLongPressAppend(minimumPressDuration: 0.8) { btn, gr in // 追加长按事件
-            print("追加的长按事件")
-        },
-    rightButtons: [
-        UIButton.sys()
-            /// 按钮图片@图文关系
-            .byImage("globe".sysImg) // 设置图片
-            .byImage("globe".sysImg, for: .selected) // 设置图片
-            /// 事件触发@点按
-            .onTap { [weak self] sender in // 绑定点按事件
-                guard let self else { return }
-                sender.byToggleSelected()
-                let to = (LanguageManager.shared.currentLanguageCode == "zh-Hans") ? "en" : "zh-Hans"
-                LanguageManager.shared.switchTo(to)
-//                        var s = "🔑 注册登录".tr
-                tableView.reloadData()
-                print("🌐 切换语言 tapped（占位）")
-            },
-        UIButton.sys()
-            /// 按钮图片@图文关系
-            .byImage("stop.circle.fill".sysImg) // 设置图片
-            .byImage("stop.circle.fill".sysImg, for: .selected) // 设置图片
-            /// 事件触发@点按
-            .onTap { [weak self] sender in // 绑定点按事件
-                guard let self else { return }
-                sender.byToggleSelected()
-                print("🛑 手动停止刷新")
-                isPullRefreshing = false
-                isLoadingMore    = false
+        .onLongPressAppend(minimumPressDuration: 0.8) { _, gesture in
+            if gesture.state == .began {
+                print("长按目录")
             }
-    ]
-)
-
+        }
+    let language = UIButton.sys()
+        .byImage("globe".sysImg)
+        .byAccessibilityLabel("切换语言".tr)
+        .onTap { _ in
+            let manager = LanguageManager.shared
+            manager.switchTo(manager.currentLanguageCode == "zh-Hans" ? "en" : "zh-Hans")
+        }
+    let stop = UIButton.sys()
+        .byImage("stop.circle.fill".sysImg)
+        .byAccessibilityLabel("结束刷新".tr)
+        .onTap { [weak self] _ in
+            self?.&lt;#结束刷新()#&gt;
+        }
+    jobsSetupGKNav(title: "Demo 列表".tr,
+                   leftButton: menu,
+                   rightButtons: [language, stop])
+}
 </string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>A9977F0D-D0A5-4F2A-9FC1-1EF1E0684531</string>
@@ -112,7 +83,7 @@ jobsSetupGKNav(
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>一些快捷的写法</string>
+	<string>关联对象键、约束、多语言与导航按钮。</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@快捷写法🔥</string>
 	<key>IDECodeSnippetUserSnippet</key>

@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version='1.0'>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>noti</string>
@@ -8,35 +9,43 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsByUIKit
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import Foundation
+// import JobsByUIKit  // UIKit 控件与布局
 
-// MARK: - 发通知
-/// 1) 只发通知名：
-     self.post(&quot;RefreshUI&quot;)
-     NSObject.post(&quot;RefreshUI&quot;)
-///
-/// 2) 发 object：
-     self.post(&quot;IFSpecifiedTab&quot;, object: 3)
-     NSObject.post(&quot;IFSpecifiedTab&quot;, object: 3)
-///
-/// 3) 发 userInfo：
-     self.post(&quot;LoginStateChanged&quot;, userInfo: [&quot;id&quot;: 1])
-     NSObject.post(&quot;LoginStateChanged&quot;, userInfo: [&quot;id&quot;: 1])
-///
-/// 4) 同时发 object + userInfo：
-     self.post(&quot;SomethingChanged&quot;, object: model, userInfo: [&quot;from&quot;: &quot;mine&quot;])
-     NSObject.post(&quot;SomethingChanged&quot;, object: model, userInfo: [&quot;from&quot;: &quot;mine&quot;])
-// MARK: - 接收通知
-self.on(&quot;通知名称&quot;) { [weak self] noti, obj, userInfo in
-    guard let self else { return }
-//    guard noti is Notification else { return }
-    guard let noti = noti as? Notification else { return }
-    /// TODO
+/// 宿主自动持有实例订阅，同名订阅一起解除。单独取消用类方法并自行保留令牌。
+private var refreshToken: JobsNotificationToken?
+
+private func bindNotifications() {
+    removeNotification("LoginStateChanged")
+    onNotification("LoginStateChanged",
+                   queue: .main) { [weak self] note in
+        guard let self else {
+            return
+        }
+        print(self,
+              note.userInfo?["id"] as Any)
+    }
+    refreshToken?.cancel()
+    refreshToken = NSObject.onNotification("RefreshUI",
+                                           on: .main) { [weak self] _ in
+        self?.view.bySetNeedsLayout()
+    }
 }
-// MARK: - 移除通知
-&quot;通知名称&quot;.removeNotification(self)
-Notification.Name(&quot;通知名称&quot;).removeNotification(self)
-NotificationCenter.default.removeObserver(self)</string>
+
+private func sendNotifications() {
+    post("LoginStateChanged",
+         object: self,
+         userInfo: ["id": 1])
+    NSObject.post("RefreshUI")
+}
+
+private func unbindNotifications() {
+    removeNotification("LoginStateChanged")
+    refreshToken?.cancel()
+    refreshToken = nil
+}
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>F2D5D6CD-C29D-4C19-A926-19BD8E816036</string>
 	<key>IDECodeSnippetLanguage</key>
@@ -44,7 +53,7 @@ NotificationCenter.default.removeObserver(self)</string>
 	<key>IDECodeSnippetPlatformFamily</key>
 	<string>iphoneos</string>
 	<key>IDECodeSnippetSummary</key>
-	<string/>
+	<string>实例自动持有、按名称移除，以及类方法令牌单独取消。</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>Swift@通知📢</string>
 	<key>IDECodeSnippetUserSnippet</key>

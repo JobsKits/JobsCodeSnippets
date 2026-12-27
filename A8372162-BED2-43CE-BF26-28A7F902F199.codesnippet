@@ -1,5 +1,6 @@
-<?xml version='1.0' encoding='UTF-8'?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version='1.0'>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
 <dict>
 	<key>IDECodeSnippetCompletionPrefix</key>
 	<string>JobsTimerUsage</string>
@@ -8,30 +9,37 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftTimer
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import Foundation
+// import JobsSwiftTimer  // 计时器
 
 private var timer: JobsTimer?
 
 func makeTimer() {
-    let config = JobsSwiftTimerConfig(
-        interval: 1,
-        repeats: true,
-        tolerance: 0.1,
-        queue: .main,
-        pauseInBackground: true,
-        autoManageAppState: true
-    )
+    let config = JobsSwiftTimerConfig(interval: 1,
+                                      repeats: true,
+                                      tolerance: 0.1,
+                                      queue: .main,
+                                      pauseInBackground: true,
+                                      autoManageAppState: true)
 
-    let newTimer = JobsTimer(kind: .gcd, config: config) { [weak self] in
+    let newTimer = JobsTimer(kind: .gcd,
+                             config: config) { [weak self] in
         Task { @MainActor in
-            self?.handleTimerTick()
+            self?.&lt;#handleTimerTick()#&gt;
         }
     }
 
     timer?.stop()
     timer = newTimer
     newTimer.start()
-}</string>
+}
+
+func stopPageTimer() {
+    timer?.stop()
+    timer = nil
+}
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>A8372162-BED2-43CE-BF26-28A7F902F199</string>
 	<key>IDECodeSnippetLanguage</key>

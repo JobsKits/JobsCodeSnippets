@@ -8,47 +8,45 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>/// 下部出现的弹出框，选择调取：系统相册？系统相机
--(JobsUserHeaderDataView *)userHeaderDataView{
-    if(!_userHeaderDataView){
-        @jobs_weakify(self)
-        _userHeaderDataView = [JobsUserHeaderDataView.new makeImageByBlock:^(UIImage *_Nullable image) {
-            @jobs_strongify(self)
-            self.currentBtn.jobsResetBtnBgImage(image);/// 永远值显示最后选择的图
-        } finishBlock:^{
-            @jobs_strongify(self)
-            [self-&gt;_userHeaderDataView tf_hide:^{
-                @jobs_strongify(self)
-                self.popupParameter = nil;
-            }];
-        }];
+	<string>/// 同名 .h
+#import "NSObject+HXPhotoPicker.h"
+
+#if __has_include(&lt;JobsOCMediaSourceSheet/JobsOCMediaSourceSheet.h&gt;)
+#import &lt;JobsOCMediaSourceSheet/JobsOCMediaSourceSheet.h&gt;
+#else
+#import "JobsOCMediaSourceSheetViewController.h"
+#endif
+
+/// 宿主已配置相册和相机用途说明，按选择结果分别调用两个入口。
+@jobs_weakify(self)
+[JobsOCMediaSourceSheetViewController presentFrom:self
+                                    libraryTitle:@"从相册选择".jobsTr()
+                                     cameraTitle:@"拍照".jobsTr()
+                                     cancelTitle:@"取消".jobsTr()
+                                       selection:^(JobsOCMediaSource source) {
+    @jobs_strongify(self)
+    if (!self || source == JobsOCMediaSourceCancel) {
+        return;
     }
-    return _userHeaderDataView;
-}
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-/// 调取系统相机（没有兼容横屏）
-[self invokeSysCameraSuccessBlock:^(HXPhotoPickerModel *data) {
-    @jobs_strongify(self)
-} failBlock:^(HXPhotoPickerModel *data) {
-    @jobs_strongify(self)
+    jobsByIDBlock success = ^(id data) {
+        &lt;#处理 HXPhotoPickerModel#&gt;
+    };
+    jobsByIDBlock failure = ^(id data) {
+        &lt;#处理取消或失败#&gt;
+    };
+    if (source == JobsOCMediaSourceCamera) {
+        [self hx_invokeSysCameraSuccessBlock:success failBlock:failure];
+    } else {
+        [self hx_invokeSysPhotoAlbumSuccessBlock:success failBlock:failure];
+    }
 }];
-/// 完全意义上的调用系统的相机拍照功能
-self.invokeSysCamera();
-[self actionObjectBlock:^(id _Nullable data) {
-    NSLog(@"");
-}];
-/// 调取系统相册
-[self invokeSysPhotoAlbumSuccessBlock:^(HXPhotoPickerModel *data) {
-    @jobs_strongify(self)
-} failBlock:^(HXPhotoPickerModel *data) {
-    @jobs_strongify(self)
-}];</string>
+/// 单独调系统相机时也可走 self.invokeSysCamera()，不要同时打开两个选择器。</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>01DDB5CD-C04B-4E51-AB2C-826D48B9C531</string>
 	<key>IDECodeSnippetLanguage</key>
 	<string>Xcode.SourceCodeLanguage.Objective-C</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>OC调取系统相册&amp;系统相机</string>
+	<string>JobsOCMediaSourceSheet 与 HXPhotoPicker 相册和相机回调</string>
 	<key>IDECodeSnippetTitle</key>
 	<string>OC@调取系统相册&amp;系统相机</string>
 	<key>IDECodeSnippetUserSnippet</key>

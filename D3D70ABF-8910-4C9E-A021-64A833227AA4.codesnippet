@@ -9,18 +9,27 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>let imageRotator = JobsImageRotator(
-    targetView: imageView,
-    direction: .counterclockwise,
-    interval: JobsImageRotator.defaultInterval
-)
-imageRotator.start()
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import UIKit
+// import JobsImageRotation  // 图片旋转
 
-let clockIcon = JobsClockIconView(
-    direction: .counterclockwise,
-    interval: JobsClockIconView.defaultInterval
-)
-clockIcon.start()</string>
+/// 宿主持有旋转器和时钟。将时钟挂到视图树后，在页面可见时启动。
+private lazy var imageRotator = JobsImageRotator(targetView: &lt;#imageView#&gt;,
+                                                 direction: .counterclockwise,
+                                                 interval: JobsImageRotator.defaultInterval)
+private lazy var clockIcon = JobsClockIconView(direction: .counterclockwise,
+                                               interval: JobsClockIconView.defaultInterval)
+
+private func startRotation() {
+    imageRotator.start()
+    clockIcon.start()
+}
+
+private func stopRotation() {
+    imageRotator.stop(reset: false)
+    clockIcon.stop(reset: false)
+}
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>D3D70ABF-8910-4C9E-A021-64A833227AA4</string>
 	<key>IDECodeSnippetLanguage</key>

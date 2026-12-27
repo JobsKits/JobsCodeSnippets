@@ -9,27 +9,35 @@
 		<string>All</string>
 	</array>
 	<key>IDECodeSnippetContents</key>
-	<string>import JobsSwiftWebSocket
+	<string>/// 类型内展开。按需将以下导入放到文件顶部。
+// import Foundation
+// import JobsSwiftWebSocket  // 长连接
 
 private let webSocketClient = JobsSwiftWebSocketClient()
 
 private func bindWebSocket() {
     webSocketClient.onStateChange = { state in
-        print("WebSocket state:", state)
+        print("WebSocket state:",
+              state)
     }
     webSocketClient.onTextMessage = { text in
-        print("←", text)
+        print("←",
+              text)
     }
 }
 
 private func connectWebSocket() {
-    guard let url = URL(string: "&lt;#wss://example.com/socket#&gt;") else { return }
+    guard let url = URL(string: "&lt;#wss://example.com/socket#&gt;") else {
+        return
+    }
+    bindWebSocket()
     webSocketClient.connect(to: url)
 }
 
 private func disconnectWebSocket() {
     webSocketClient.disconnect()
-}</string>
+}
+</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>5669D6DD-7809-47B8-A047-66EF9BFF6592</string>
 	<key>IDECodeSnippetLanguage</key>
