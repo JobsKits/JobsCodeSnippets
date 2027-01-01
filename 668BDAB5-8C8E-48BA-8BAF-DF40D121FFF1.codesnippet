@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIEditor</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 新建 Swift 文件展开。上层只在保存时接收新值，返回或取消都丢弃草稿。
+struct JobsNameEditor: View {
+
+    @Environment(\.dismiss) private var dismiss // 从被展示的页面读取关闭动作
+    @State private var draft: String
+    let onSave: (String) -&gt; Void // 对应 OC 的 void (^)(NSString *) 回调
+
+    init(
+        name: String,
+        onSave: @escaping (String) -&gt; Void
+    ) {
+        _draft = State(initialValue: name) // 只为新视图身份设置初值，保留未提交的修改
+        self.onSave = onSave
+    }
+
+    private var trimmed: String {
+        draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var body: some View {
+        Form {
+            TextField("昵称",
+                      text: $draft)
+                .submitLabel(.done)
+                .onSubmit(save) // 回车和按钮走同一条校验路径
+        }.navigationTitle("编辑昵称")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { // 取消不回调
+                    Button("取消") {
+                        dismiss()
+                    }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("保存",
+                           action: save)
+                        .disabled(trimmed.isEmpty)
+                }
+            }
+    }
+
+    private func save() {
+        guard !trimmed.isEmpty else {
+            return // 防止键盘提交绕过禁用按钮
+        }
+        onSave(trimmed) // 先把结果交给父页面
+        dismiss()
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>668BDAB5-8C8E-48BA-8BAF-DF40D121FFF1</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIEditor</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>子页编辑，取消丢弃草稿。JobsNameEditor，和 Result 配套。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

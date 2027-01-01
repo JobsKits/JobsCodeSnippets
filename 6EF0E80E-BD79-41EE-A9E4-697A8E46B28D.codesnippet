@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIWeb</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 在靶场主 target 中展开。WebBridgePage 注册监听，WebBridgeSession 核对回包。
+struct JobsWebMessenger: View {
+
+    @StateObject private var session = WebBridgeSession() // 同一页始终使用同一个会话
+    @Environment(\.locale) private var locale
+    @State private var draft = "Hello, WebKit!"
+    @ScaledMetric private var height = 178
+
+    var body: some View {
+        Form {
+            TextField(AppText.text("输入消息"),
+                      text: $draft)
+            Button(AppText.text("发送到网页")) {
+                session.send(draft) // 由会话生成序号并将参数交给 WebKit
+            }.byPrimaryAction(enabled: session.canSend(draft)) // 已就绪、非空、最多 200 个 UTF-16 单元
+            WebBridgePage(session: session,
+                          language: locale.identifier).frame(height: height)
+            if session.phase == .failed {
+                Button(AppText.text("重新加载"),
+                       action: session.reload)
+            } else if let receipt = session.receipt {
+                Text(verbatim: receipt) // 网页确认已收到
+            }
+            Text(verbatim: session.response ?? AppText.text("等待操作")) // 用户点击网页按钮后才更新
+        }.scrollDismissesKeyboard(.interactively)
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>6EF0E80E-BD79-41EE-A9E4-697A8E46B28D</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIWeb</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>发送文本，区分网页签收与按钮回传。靶场 JobsWebMessenger()，复用 WebBridgePage 和 WebBridgeSession。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

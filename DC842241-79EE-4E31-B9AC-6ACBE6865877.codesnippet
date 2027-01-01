@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIToolbar</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 文件级展开。在已有导航栈放 JobsToolbarPage()，可从左侧系统按钮返回。
+struct JobsToolbarPage: View {
+
+    @State private var pinned = false
+
+    var body: some View {
+        Text(pinned ? "已置顶" : "未置顶").navigationTitle("联系人")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .principal) { // 自定义中间内容，类似 titleView
+                    Label("联系人",
+                          systemImage: "person.2")
+                        .labelStyle(.titleAndIcon)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        pinned.toggle() // 同一个状态驱动正文和按钮图标
+                    } label: {
+                        Label(pinned ? "取消置顶" : "置顶",
+                              systemImage: pinned ? "pin.slash" : "pin")
+                    }
+                }
+            }
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>DC842241-79EE-4E31-B9AC-6ACBE6865877</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIToolbar</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>自定义标题与右上角按钮。已有导航栈内放 JobsToolbarPage()。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

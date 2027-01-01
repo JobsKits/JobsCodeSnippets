@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIList</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 文件级展开。示例以不可变且唯一的词条作为 ID，业务列表改用模型主键。
+struct JobsListPage: View {
+
+    @State private var items = ["SwiftUI",
+                                "UIKit",
+                                "WebKit"]
+    @State private var keyword = ""
+
+    private var rows: [String] {
+        items.filter { item in
+            keyword.isEmpty || item.localizedCaseInsensitiveContains(keyword) // 只过滤显示结果
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List(rows,
+                 id: \.self) { item in
+                Text(verbatim: item).swipeActions {
+                    Button("删除",
+                           role: .destructive) {
+                        items.removeAll { value in
+                            value == item // 按身份删除，不拿过滤后的下标改原数组
+                        }
+                    }
+                }
+            }.searchable(text: $keyword)
+                .overlay {
+                    if items.isEmpty {
+                        ContentUnavailableView("暂无资料",
+                                               systemImage: "tray")
+                    } else if rows.isEmpty {
+                        ContentUnavailableView.search(text: keyword) // 无命中时保留搜索入口
+                    }
+                }
+                .navigationTitle("框架")
+        }
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>8A96CCE1-1C28-4FA5-9276-1EF2F73D66D5</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIList</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>搜索、空态、按稳定标识删除。JobsListPage()。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

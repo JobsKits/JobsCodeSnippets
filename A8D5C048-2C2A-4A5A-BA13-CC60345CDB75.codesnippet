@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUILocalized</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 在独立 App 展开。Localizable.xcstrings 中分别填写各语种翻译。
+struct JobsLocalizedPage: View {
+
+    let username: String
+    let titleKey: LocalizedStringKey = "个人资料" // 动态传递时仍保留本地化语义
+
+    var body: some View {
+        VStack {
+            Text(titleKey).font(.headline)
+            Text(verbatim: username) // 不把用户输入当成词库键
+            Text("编辑昵称")
+        }
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>A8D5C048-2C2A-4A5A-BA13-CC60345CDB75</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUILocalized</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>字符串目录与用户输入分开显示。JobsLocalizedPage，配 Localizable.xcstrings。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

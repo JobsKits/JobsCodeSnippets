@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIDrawer</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+import JobsSwiftUISideDrawer
+
+struct JobsDrawerPage: View {
+
+    @State private var open = false
+    @State private var path: [String] = []
+    @State private var pending: String? // 暂存待打开的条目
+
+    var body: some View {
+        let config = JobsSwiftUISideDrawerConfiguration(direction: .left,
+                                                        contentMode: .following,
+                                                        presentedRatio: 0.5,
+                                                        allowsInteractiveTransition: path.isEmpty,
+                                                        onDidClose: commitRoute) // 进入子页后让出系统返回手势
+        JobsSwiftUISideDrawer(isOpen: $open,
+                              configuration: config) {
+            Button("设置") {
+                pending = "settings" // 不以译文作为路由
+                open = false
+            }
+        } content: {
+            NavigationStack(path: $path) {
+                Button("菜单") {
+                    open = true
+                }.navigationDestination(for: String.self) { _ in
+                    Text("设置")
+                }
+            }
+        }
+    }
+
+    private func commitRoute() {
+        guard let route = pending else {
+            return // 点遮罩关闭不跳转
+        }
+        pending = nil
+        path.append(route) // 动画结束再 push
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>768B8ADB-6535-4897-959F-0400FA1C864F</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIDrawer</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>侧滑关闭后再跳转。JobsDrawerPage()，引入 JobsSwiftUISideDrawer。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

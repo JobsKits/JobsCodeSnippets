@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIAppDoor</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+import JobsSwiftUIAppDoor
+
+/// 由上层提供真实认证闭包。组件返回字段错误，验证成功时返回 nil。
+struct JobsAccountForm: View {
+
+    typealias Card = JobsAppDoorCard
+    let submit: (Card.Mode, Card.Values) async -&gt; Card.FieldError?
+    let requestCode: (Card.Mode, String) -&gt; Void
+
+    var body: some View {
+        Card(localize: AppText.text,
+             usernameSuggestions: { input in
+                 "Jobs".hasPrefix(input) ? ["Jobs"] : []
+             },
+             requiresVerification: { mode in
+                 mode == .recovery // 仅找回密码展示验证码
+             },
+             onVerificationRequested: requestCode,
+             onSubmit: submit) // 不在视图重绘时自动认证
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>74ADB841-281F-456E-AF73-DCB096F32801</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIAppDoor</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>验证码请求和异步登录回调。JobsAccountForm，引入 JobsSwiftUIAppDoor 和 AppText。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

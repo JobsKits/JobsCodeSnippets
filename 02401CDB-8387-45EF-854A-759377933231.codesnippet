@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIBinding</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 文件级展开。父页面只持有一份状态，子控件实时修改它。
+struct JobsFavoriteRow: View {
+
+    let title: String // 正向只读
+    @Binding var selected: Bool // 读写父页面的同一个值
+
+    var body: some View {
+        Toggle(isOn: $selected) {
+            Label(title,
+                  systemImage: selected ? "star.fill" : "star")
+        }
+    }
+}
+
+struct JobsFavoritesPage: View {
+
+    @State private var favorite = false
+
+    var body: some View {
+        Form {
+            JobsFavoriteRow(title: "SwiftUI",
+                            selected: $favorite) // 传读写通道
+            Text(favorite ? "已收藏" : "未收藏")
+        }
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>02401CDB-8387-45EF-854A-759377933231</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIBinding</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>父页持有状态，子页实时回写。JobsFavoritesPage()。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

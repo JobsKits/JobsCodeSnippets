@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUILabel</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 使用 JobsSwiftUIControls。Text 是纯文本，Label 组合图标和文字。
+struct JobsTitleRow: View {
+
+    let name: String // 运行时传入，不查本地化键
+    let online: Bool
+
+    var body: some View {
+        VStack(alignment: .leading,
+               spacing: 8) {
+            Text(verbatim: name).byHeading() // 标记为可访问标题
+                .textSelection(.enabled)
+            Label(online ? "在线" : "离线",
+                  systemImage: online ? "checkmark.circle" : "pause.circle")
+                .labelStyle(.titleAndIcon)
+                .font(.subheadline)
+        }.byCard()
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>647BD4CE-5A8B-4A14-B97D-AF3263A1AC11</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUILabel</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>标题、图标和状态卡片。JobsTitleRow，依赖 Controls。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

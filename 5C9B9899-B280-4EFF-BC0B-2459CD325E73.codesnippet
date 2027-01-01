@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIBridge</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 靶场主 target 的独立练习入口。父层需注入 AppPreferences，已有 NavigationStack 时去掉外层。
+struct JobsBridgeMenu: View {
+
+    var body: some View {
+        NavigationStack {
+            List {
+                bridge(.flutterBridge) // 条件导入 Flutter，未准备时显示操作说明
+                bridge(.unityBridge)
+                bridge(.webBridge)
+            }.navigationTitle("SwiftUI")
+        }
+    }
+
+    private func bridge(_ feature: DemoFeature) -&gt; some View {
+        NavigationLink {
+            demoFeatureDestination(feature) // 复用主题菜单、标题和现有目标
+        } label: {
+            Label(feature.title,
+                  systemImage: feature.symbol)
+        }
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>5C9B9899-B280-4EFF-BC0B-2459CD325E73</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIBridge</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>三个跨端页面共用一个菜单。靶场 JobsBridgeMenu()，依赖 DemoFeature。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

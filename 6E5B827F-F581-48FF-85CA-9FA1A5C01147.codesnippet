@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIUnity</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import UIKit
+import SwiftUI
+
+/// 在靶场主 target 中展开。复用 JobsUnitySession，场景内挂载 JobsBridge.cs。
+struct JobsUnityLauncher: View {
+
+    @ObservedObject private var session = JobsUnitySession.shared // 同一进程只用一个引擎
+    @State private var source = Source()
+    @State private var message = "Hello, Unity!"
+
+    var body: some View {
+        Form {
+            Text(AppText.text(session.status))
+            TextField(AppText.text("消息"),
+                      text: $message)
+            Button(AppText.text("启动 Unity")) {
+                session.start(from: source.marker?.window, // 多窗口时只用当前窗口
+                              message: message) // 等脚本就绪后才发送
+            }.byPrimaryAction(enabled: session.canStart &amp;&amp;
+                              !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            if !session.reply.isEmpty {
+                Text(verbatim: session.reply)
+            }
+        }.background(Reader(source: source)) // 只探测窗口，不拦截触摸
+    }
+
+    private final class Source {
+
+        weak var marker: UIView? // 页面销毁后不持有 UIKit 视图
+    }
+
+    private struct Reader: UIViewRepresentable {
+
+        let source: Source
+
+        func makeUIView(context: Context) -&gt; UIView {
+            let view = UIView(frame: .zero) // 加入视图树之后才有 window
+            view.isUserInteractionEnabled = false
+            source.marker = view
+            return view
+        }
+
+        func updateUIView(
+            _ view: UIView,
+            context: Context
+        ) {
+            source.marker = view
+        }
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>6E5B827F-F581-48FF-85CA-9FA1A5C01147</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIUnity</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>定位当前窗口，等场景就绪再发送。靶场 JobsUnityLauncher()，依赖 JobsUnitySession。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

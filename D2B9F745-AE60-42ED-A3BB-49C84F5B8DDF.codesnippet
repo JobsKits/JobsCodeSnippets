@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIQuick</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 独立页面。在 WindowGroup 放 JobsProfileForm()，观察输入和已保存值的区别。
+struct JobsProfileForm: View {
+
+    @State private var nickname = "Jobs" // 正在输入的值
+    @State private var saved = "Jobs" // 上一次确认的结果
+    @State private var reminders = false
+    @FocusState private var focused: Bool
+
+    private var cleaned: String {
+        nickname.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var body: some View {
+        NavigationStack { // 已经从父栈 push 进来时删掉这一层
+            Form {
+                Section("资料") {
+                    Label("昵称",
+                          systemImage: "person.circle")
+                    TextField("请输入昵称",
+                              text: $nickname)
+                        .focused($focused)
+                        .submitLabel(.done)
+                        .onSubmit(save) // 与保存按钮共用校验
+                    Toggle("接收提醒",
+                           isOn: $reminders) // 这里只演示开关，不申请系统权限
+                }
+                Section("预览") {
+                    Text(verbatim: nickname).font(.headline)
+                    LabeledContent("已保存",
+                                   value: saved)
+                    Button(action: save) {
+                        Label("保存",
+                              systemImage: "checkmark")
+                    }.buttonStyle(.borderedProminent)
+                        .disabled(cleaned.isEmpty)
+                }
+            }.navigationTitle("个人资料")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("还原昵称") {
+                            nickname = saved
+                            focused = false
+                        }
+                    }
+                }
+        }
+    }
+
+    private func save() {
+        guard !cleaned.isEmpty else {
+            return // 按钮禁用时键盘仍可能提交
+        }
+        nickname = cleaned
+        saved = cleaned // 只更新页面状态，重新启动后不会保留
+        focused = false
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>D2B9F745-AE60-42ED-A3BB-49C84F5B8DDF</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIQuick</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>独立表单，输入、预览、保存与还原。JobsProfileForm()。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

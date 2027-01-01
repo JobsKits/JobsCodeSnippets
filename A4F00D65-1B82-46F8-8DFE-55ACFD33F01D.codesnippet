@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIApp</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+#if DEBUG
+import JobsSwiftUIDebugPanel
+#endif
+
+@main
+struct JobsSwiftUIBaseConfigDemoApp: App {
+
+    @StateObject private var preferences = AppPreferences.shared // 整棵视图树共用外观和语言
+    @StateObject private var recentHistory = DemoRecentHistory(availableIDs: DemoFeature.allCases.map(\.rawValue)) // 排除失效路由
+    #if DEBUG
+    @UIApplicationDelegateAdaptor(JobsSwiftUIDebugAppDelegate.self) private var debugDelegate // 由 SwiftUI 持有应用代理，所有窗口共用
+    #endif
+
+    var body: some Scene {
+        WindowGroup { // 每个窗口获得自己的业务根视图
+            Group {
+                #if DEBUG
+                DemoHomeView().jobsSwiftUIDebugPanel() // 把调试浮窗绑定到本窗口的根视图
+                #else
+                DemoHomeView()
+                #endif
+            }
+            .environmentObject(preferences)
+            .environmentObject(recentHistory) // 搜索、首页和最近页共用同一份记录
+            .environment(\.locale, // 把语言带给遵循环境的系统控件
+                         Locale(identifier: preferences.languageCode))
+            .preferredColorScheme(preferences.colorScheme) // nil 跟随系统
+            .tint(AppPalette.interactive)
+            #if DEBUG
+            .onChange(of: preferences.language) { _, _ in
+                JobsSwiftUIDebugPanel.shared.byTextProvider(AppText.text) // 单独刷新浮窗文案，保留当前业务页面
+            }
+            #endif
+        }
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>A4F00D65-1B82-46F8-8DFE-55ACFD33F01D</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIApp</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>主入口、代理注册、全局设置和窗口。靶场主入口示例，合并到唯一的 @main。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

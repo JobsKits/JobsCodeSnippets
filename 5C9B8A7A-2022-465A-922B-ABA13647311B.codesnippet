@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUITextField</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 使用 JobsSwiftUIControls。保持输入法组合态，提交时再清理首尾空格。
+struct JobsFieldPage: View {
+
+    @State private var draft = ""
+    @State private var saved = "Jobs" // 已提交内容独立保存
+    @FocusState private var editing: Bool
+
+    private var value: String {
+        draft.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading,
+               spacing: 12) {
+            Text(verbatim: saved).byHeading()
+            TextField("昵称",
+                      text: $draft)
+                .focused($editing) // 点击按钮后可主动收起键盘
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .byField(submitLabel: .done,
+                         onSubmit: save) // 键盘走同一提交方法
+            Button("保存",
+                   action: save)
+                .byPrimaryAction(enabled: !value.isEmpty)
+        }.byCard()
+    }
+
+    private func save() {
+        guard !value.isEmpty else {
+            return // 回车也需要校验
+        }
+        saved = value
+        editing = false
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>5C9B8A7A-2022-465A-922B-ABA13647311B</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUITextField</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>输入焦点、去空白、键盘提交。JobsFieldPage()，依赖 Controls。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

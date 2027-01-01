@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIScale</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 文件级展开。示意图标按容器宽度折算，文字与交互区域独立处理。
+struct JobsDesignScale {
+
+    let width: CGFloat // 传入当前容器宽度，分屏后重新计算
+
+    func w(_ points: CGFloat) -&gt; CGFloat {
+        points * max(0, width) / 375 // 375 点设计宽度换算为当前点数
+    }
+}
+
+struct JobsScalePage: View {
+
+    @ScaledMetric(relativeTo: .body) private var gap: CGFloat = 8 // 间距跟随动态字号
+    @Environment(\.pixelLength) private var pixel // 一像素在当前环境下的点数
+
+    var body: some View {
+        GeometryReader { proxy in
+            let scale = JobsDesignScale(width: proxy.size.width)
+            VStack(alignment: .leading,
+                   spacing: gap) {
+                Image(systemName: "person.crop.circle").resizable()
+                    .scaledToFit()
+                    .frame(width: min(72, scale.w(60))) // 平板上限制装饰图最大宽度
+                    .accessibilityHidden(true) // 标题已传达含义
+                Text("个人资料").font(.headline)
+                Rectangle().frame(height: pixel)
+            }
+        }
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>9E1D05C3-4C4E-4916-A138-E5BC06C19D2B</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIScale</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>按容器折算图标、动态间距和像素线。JobsScalePage()。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

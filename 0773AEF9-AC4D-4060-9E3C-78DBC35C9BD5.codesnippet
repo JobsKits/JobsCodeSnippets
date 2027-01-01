@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUINavigation</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 使用 JobsSwiftUIControls。只在业务根部创建导航栈。
+struct JobsNavigationPage: View {
+
+    @State private var path: [Int] = [] // 栈中只存可恢复的业务 ID
+
+    var body: some View {
+        NavigationStack(path: $path) { // 系统返回手势会同步写回 path
+            List(1...3,
+                 id: \.self) { id in
+                NavigationLink("资料 \(id)",
+                               value: id)
+            }.navigationDestination(for: Int.self) { id in // 注册在列表外层
+                Text("当前编号 \(id)").byNavigationBar("资料") {
+                    Button("回首页") {
+                        path.removeAll() // 一次清空当前栈
+                    }
+                }
+            }
+            .byNavigationBar("联系人") {
+                Button("首项") {
+                    path.append(1)
+                }
+            }
+        }
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>0773AEF9-AC4D-4060-9E3C-78DBC35C9BD5</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUINavigation</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>按 ID 进栈、返回根页。JobsNavigationPage()，依赖 Controls。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

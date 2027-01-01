@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUILanguage</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 靶场主 App 中展开。独立预览时必须从父级注入 AppPreferences.shared。
+struct JobsLanguagePage: View {
+
+    @EnvironmentObject private var preferences: AppPreferences // 订阅设置页的语言选择
+    @State private var count = 3
+
+    var body: some View {
+        Form {
+            Text(AppText.text("设置"))
+            Stepper(AppText.text("消息 %d",
+                                 count: count),
+                    value: $count,
+                    in: 0...100) // 参数个数和类型要与译文匹配
+            Text(verbatim: preferences.languageCode)
+        }.navigationTitle(AppText.text("设置"))
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>77993193-78D3-4232-A2C3-8B7751C4CC4F</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUILanguage</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>宿主词库、计数参数和语言代码。靶场 JobsLanguagePage()，注入 AppPreferences。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

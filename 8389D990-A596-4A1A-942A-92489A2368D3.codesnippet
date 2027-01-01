@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIButton</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 使用 JobsSwiftUIControls。外部传入是否可点和实际动作。
+struct JobsSaveButton: View {
+
+    let enabled: Bool
+    let onSave: () -&gt; Void // 只传事件，不把父页面的所有状态交给按钮
+
+    var body: some View {
+        Button(action: onSave) { // 使用系统按钮保留键盘与辅助功能语义
+            Label("保存",
+                  systemImage: "checkmark")
+                .frame(maxWidth: .infinity,
+                       minHeight: 44)
+                .contentShape(Rectangle()) // 空白位置也能点
+        }.byPrimaryAction(enabled: enabled)
+            .accessibilityIdentifier("profile.save")
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>8389D990-A596-4A1A-942A-92489A2368D3</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIButton</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>主按钮、可点区域和保存闭包。JobsSaveButton，依赖 Controls。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

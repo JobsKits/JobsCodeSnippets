@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIFlutter</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 靶场主 target 中展开。已有 JobsFlutterPage 和 Dart 模块时可直接发起一次编辑。
+struct JobsFlutterEditor: View {
+
+    #if canImport(Flutter)
+    @State private var request: JobsFlutterPage.Request? // nil 表示没有展示任务
+    @State private var text = "Jobs"
+    @State private var failed = false
+    #endif
+
+    var body: some View {
+        #if canImport(Flutter)
+        Form {
+            Text(verbatim: text)
+            Button(AppText.text("发送给 Flutter")) {
+                failed = false
+                request = .init(text: text) // 每次请求带独立 ID
+            }.byPrimaryAction()
+            if failed {
+                Text(AppText.text("Flutter 启动失败"))
+            }
+        }.sheet(item: $request) { current in // 关闭手势清空 request
+            JobsFlutterPage(request: current) { result in
+                guard request?.id == current.id else {
+                    return // 丢弃过期结果
+                }
+                if let result {
+                    text = result // 合法的空字符串也属于回传结果
+                }
+                failed = result == nil // nil 表示桥接失败
+                request = nil
+            }
+        }
+        #else
+        JobsFlutterDemoView()
+        #endif
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>CBC7A27D-F784-40A8-AF25-A99E93373B37</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIFlutter</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>发起一次编辑，校验结果和关闭弹层。靶场 JobsFlutterEditor()，复用 JobsFlutterPage。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

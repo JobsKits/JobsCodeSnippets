@@ -10,52 +10,53 @@
 	</array>
 	<key>IDECodeSnippetContents</key>
 	<string>#if DEBUG
-import SwiftUI
+import UIKit
 import JobsSwiftUIDebugPanel
 
-// 在 AppDelegate.didFinishLaunchingWithOptions 中配置。
-JobsSwiftUIDebugPanel.shared
-    // 将 key 交给宿主的全局语言服务；省略时保持原文，不在面板中另设语言入口。
-    .byTextProvider { key in key }
-    .byEnvironments([
-        JobsSwiftUIDebugEnvironment()
-            .byIdentifier("local")
-            .byTitle("本地 Mock")
-            .byBaseURL("http://127.0.0.1:18080"),
-        JobsSwiftUIDebugEnvironment()
-            .byIdentifier("httpbin")
+final class JobsSwiftUIDebugAppDelegate: NSObject,
+                                         UIApplicationDelegate {
+
+    func application( // 应用启动时配置一次，后续新增窗口不重复注册
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil // 系统可通过启动参数传入打开应用的原因
+    ) -&gt; Bool {
+        let local = JobsSwiftUIDebugEnvironment().byIdentifier("local") // 保存稳定标识，改标题不影响恢复
+            .byTitle("本地 Mock") // 显示标题交给宿主翻译
+            .byBaseURL("http://127.0.0.1:18080") // 模拟器可访问开发机，真机回环指向自身
+        let test = JobsSwiftUIDebugEnvironment().byIdentifier("httpbin")
             .byTitle("公共测试")
-            .byBaseURL("https://httpbin.org"),
-        JobsSwiftUIDebugEnvironment()
-            .byIdentifier("postman")
+            .byBaseURL("https://httpbin.org") // 这里只填服务根地址，示例页另拼 /get
+        let staging = JobsSwiftUIDebugEnvironment().byIdentifier("postman")
             .byTitle("联调测试")
             .byBaseURL("https://postman-echo.com")
-    ])
-    .byDefaultEnvironmentIdentifier("local")
-    .byEnvironmentChanged { environment in
-        &lt;#将 environment.baseURL 写入宿主网络配置#&gt;
-    }
-    .byActions([
-        JobsSwiftUIDebugAction()
-            .byTitle("自定义页面")
-            .byImage(nil)
-            .byDestination {
-                &lt;#YourSwiftUIDemoView#&gt;()
-            },
-        JobsSwiftUIDebugAction()
-            .byTitle("查看当前环境")
-            .byAction {
-                let current = JobsSwiftUIDebugPanel.shared.currentEnvironment
-                JobsSwiftUIDebugPanel.shared.byFeedback(current?.baseURL ?? "未配置")
-            }
-    ])
-    .byStart()
 
-// App 使用 @UIApplicationDelegateAdaptor 注册 delegate。
-// WindowGroup 根视图添加 .jobsSwiftUIDebugPanel()，以上入口均仅在 Debug 中使用。
-// 修饰符自动观察宿主 colorScheme；宿主 preferredColorScheme 或系统外观变化会刷新已打开面板。
-// 圆形 UIButton 入口在菜单与子页面始终可见，再次点击关闭面板并返回原业务页面。
-// 入口可拖动，拖动与点击／长按互斥；长按仅隐藏本次运行；环境 OpenPanel 仍只负责打开。
+        let demo = JobsSwiftUIDebugAction().byTitle("SwiftUI 调试面板使用示例")
+            .byImage(nil)
+            .byDestination { // 等用户点开工具再创建页面
+                JobsSwiftUIDebugPanelDemoView() // 点击后由面板自己的导航栈打开
+            }
+        let inspect = JobsSwiftUIDebugAction().byTitle("查看当前环境")
+            .byAction { // 直接执行动作，无需创建新页面
+                let current = JobsSwiftUIDebugPanel.shared.currentEnvironment // 读取点击当时的选择
+                let title = AppText.text(current?.title ?? "未配置")
+                let url = current?.baseURL ?? ""
+                JobsSwiftUIDebugPanel.shared.byFeedback(title + "\n" + url)
+            }
+
+        JobsSwiftUIDebugPanel.shared.byTextProvider(AppText.text) // 面板复用宿主的翻译函数
+            .byEnvironments([local, // 已存标识和默认标识都失效时，选第一个有效环境
+                             test,
+                             staging])
+            .byDefaultEnvironmentIdentifier("local") // 无有效历史选择时才用该标识
+            .byEnvironmentChanged { environment in // 启动恢复与手动切换都要更新请求地址
+                JobsSwiftUIDebugNetworkEnvironment.shared.byBaseURL(environment.baseURL) // 写回宿主可观察的网络配置
+            }
+            .byActions([demo, // 自定义工具按数组顺序排在环境切换之后
+                        inspect])
+            .byStart() // 先注册回调再启动，才能收到首次恢复的环境
+        return true // 表示启动处理成功，与测试服务能否连通无关
+    }
+}
 #endif</string>
 	<key>IDECodeSnippetIdentifier</key>
 	<string>5767F1F3-29B5-473A-8C43-9C0EC6FA364D</string>
@@ -64,7 +65,7 @@ JobsSwiftUIDebugPanel.shared
 	<key>IDECodeSnippetTitle</key>
 	<string>SwiftUI@JobsSwiftUIDebugPanel</string>
 	<key>IDECodeSnippetSummary</key>
-	<string>Debug SwiftUI 面板：三组环境、顺序动作、直接行为与 SwiftUI 目标页。</string>
+	<string>应用代理、环境恢复、工具动作与启动顺序。靶场 Debug 代理，已有同名类型。</string>
 	<key>IDECodeSnippetUserSnippet</key>
 	<true/>
 	<key>IDECodeSnippetVersion</key>

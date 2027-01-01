@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUIResult</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+
+/// 先在同一 target 展开一次 JobsSwiftUIEditor。用 JobsNamePage() 启动。
+struct JobsNamePage: View {
+
+    @State private var name = "Jobs" // 父页面保存已确认的值
+    @State private var showing = false
+
+    var body: some View {
+        Form {
+            LabeledContent("已保存",
+                           value: name)
+            Button("编辑昵称") {
+                showing = true
+            }
+        }.sheet(isPresented: $showing) {
+            NavigationStack { // 这张模态页有自己的导航栏
+                JobsNameEditor(name: name) { result in // 用上次确认的值开始编辑
+                    name = result // 反向回传，只有保存才赋值
+                }
+            }
+        }
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>9E022484-4397-47E9-97A5-86E530350DA1</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUIResult</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>父页传入初值，只接收保存结果。JobsNamePage()，先展开 Editor。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

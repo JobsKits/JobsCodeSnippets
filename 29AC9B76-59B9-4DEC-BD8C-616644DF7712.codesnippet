@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUISearch</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+import JobsSwiftUISearcher
+
+struct JobsKeywordRow: View {
+
+    @Environment(\.locale) private var locale // 匹配沿用宿主语言
+    let keyword: String
+    let title: String
+    let highlight: Color
+
+    var body: some View {
+        let query = JobsSwiftUISearchQuery(keyword,
+                                           locale: locale) // 先清理首尾空白
+        if query.isEmpty || query.matches(title) {
+            Text(query.highlighted(title,
+                                   background: highlight,
+                                   foreground: .white)) // 保留原文和所有命中范围
+        }
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>29AC9B76-59B9-4DEC-BD8C-616644DF7712</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUISearch</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>按当前语言搜索与高亮。JobsKeywordRow，引入 JobsSwiftUISearcher。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>

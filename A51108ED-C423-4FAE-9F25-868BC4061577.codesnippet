@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>IDECodeSnippetCompletionPrefix</key>
+	<string>JobsSwiftUINotification</string>
+	<key>IDECodeSnippetCompletionScopes</key>
+	<array>
+		<string>All</string>
+	</array>
+	<key>IDECodeSnippetContents</key>
+	<string>import SwiftUI
+import Combine
+import Foundation
+
+/// 文件级展开。通知名、载荷格式与投递位置集中维护。
+enum JobsNameNotice {
+
+    static let name = Notification.Name("JobsProfile.nameDidSave")
+
+    static func post(_ value: String) {
+        NotificationCenter.default.post(name: name,
+                                        object: nil,
+                                        userInfo: ["name": value])
+    }
+}
+
+extension View {
+
+    func byNameSaved(_ receive: @escaping (String) -&gt; Void) -&gt; some View {
+        let names = NotificationCenter.default.publisher(for: JobsNameNotice.name)
+            .compactMap { note in
+                note.userInfo?["name"] as? String // 丢弃格式错误的消息
+            }
+            .receive(on: RunLoop.main) // 在主运行循环更新界面
+        return self.onReceive(names) { value in // 由 SwiftUI 管理视图订阅
+            receive(value)
+        }
+    }
+}
+
+struct JobsNoticePage: View {
+
+    @State private var latest = "等待通知" // 视图出现前的通知不会被重放
+
+    var body: some View {
+        VStack {
+            Text(verbatim: latest)
+            Button("发送通知") {
+                JobsNameNotice.post("Jobs")
+            }
+        }.byNameSaved { value in
+            latest = value
+        }
+    }
+}</string>
+	<key>IDECodeSnippetIdentifier</key>
+	<string>A51108ED-C423-4FAE-9F25-868BC4061577</string>
+	<key>IDECodeSnippetLanguage</key>
+	<string>Xcode.SourceCodeLanguage.Swift</string>
+	<key>IDECodeSnippetTitle</key>
+	<string>SwiftUI@JobsSwiftUINotification</string>
+	<key>IDECodeSnippetSummary</key>
+	<string>发通知并通过 byNameSaved 订阅。JobsNoticePage()。</string>
+	<key>IDECodeSnippetUserSnippet</key>
+	<true/>
+	<key>IDECodeSnippetVersion</key>
+	<integer>2</integer>
+</dict>
+</plist>
